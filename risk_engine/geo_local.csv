@@ -1,0 +1,18 @@
+cidr,country,city,lat,lon,tz_offset,category
+# Your own networks and where they really are. Edit, then rebuild the risk engine:
+#   cd keycloak; docker compose up -d --build --no-deps risk-engine
+# 172.18.0.0/16 = the lab's Docker network: sign-ins from a browser on this PC arrive from 172.18.0.1.
+172.18.0.0/16,UG,Kampala,0.347,32.582,3,residential
+# Uganda scenario (simulation/uganda_live.py): Ugandan home cities and foreign attacker networks.
+# Reserved test ranges (RFC 2544), more specific than the Nairobi/Mombasa/Lagos/Frankfurt blocks, so they win.
+198.18.208.0/20,UG,Kampala,0.347,32.582,3,residential
+198.18.224.0/20,UG,Kampala,0.347,32.582,3,mobile
+198.18.240.0/22,UG,Mbarara,-0.607,30.654,3,residential
+198.18.244.0/22,UG,Mbale,1.082,34.175,3,residential
+198.18.248.0/22,UG,Kampala,0.347,32.582,3,corporate
+198.18.252.0/22,UG,Mbale,1.082,34.175,3,mobile
+198.19.200.0/24,IN,Mumbai,19.076,72.878,5.5,hosting
+198.19.201.0/24,IN,Mumbai,19.076,72.878,5.5,residential
+198.19.210.0/24,IL,Tel Aviv,32.085,34.782,2,hosting
+198.19.220.0/24,NL,Amsterdam,52.370,4.895,1,hosting
+198.19.230.0/24,RO,Bucharest,44.427,26.103,2,malicious

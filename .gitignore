@@ -1,0 +1,41 @@
+# ---- secrets and machine-specific files (never publish)
+keycloak/.env
+keycloak/unilab-root.crt
+*.pem
+*.key
+
+# ---- runtime data of the lab
+*.db
+*.db-journal
+decisions.jsonl
+
+# ---- Python / Java build output
+__pycache__/
+*.pyc
+.venv/
+venv/
+keycloak/risk-authenticator/target/
+
+# ---- fake test data for the usability pipeline (never report these numbers)
+demo_data/
+
+# ---- thesis drafts and private documents (the final thesis is kept outside the repository)
+thesis/content/
+thesis/drafts/
+thesis/*.docx
+thesis/*.pdf
+thesis/build_thesis.py
+thesis/finalize_with_word.ps1
+thesis.ps1
+docs/THESIS.md
+
+# ---- user-study data, if collected later (personal data)
+usability/responses.csv
+usability/tasks.csv
+
+# ---- editors and operating systems
+.vscode/
+.idea/
+~$*
+Thumbs.db
+.DS_Store

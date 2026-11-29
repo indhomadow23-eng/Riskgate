@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskGate Dashboard</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --surface-2: #f2f1ed; --hover: rgba(11,11,11,0.04);
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --accent: #2a78d6; --accent-ink: #ffffff; --series: #2a78d6;
+  --good: #0ca30c; --warning: #fab219; --high: #e8730c; --critical: #d03b3b; --crit-level: #8b1030;
+  --good-text: #006300; --critical-text: #b42f2f;
+  --shadow: 0 1px 2px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321; --hover: rgba(255,255,255,0.05);
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --accent: #3987e5; --series: #3987e5; --good-text: #0ca30c; --critical-text: #e66767; --crit-level: #c2185b;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321; --hover: rgba(255,255,255,0.05);
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --accent: #3987e5; --series: #3987e5; --good-text: #0ca30c; --critical-text: #e66767; --crit-level: #c2185b;
+  --shadow: 0 1px 2px rgba(0,0,0,0.4);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--accent); }
+.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.ink2 { color: var(--ink-2); }
+
+/* header: tier 1 = dark command bar, tier 2 = navigation */
+:root { --chrome: #0e1628; --chrome-2: #16213a; --chrome-ink: #eef2fa; --chrome-muted: #93a0b8; --chrome-line: rgba(255,255,255,0.12); }
+header { position: sticky; top: 0; z-index: 20; box-shadow: 0 1px 0 var(--border), 0 6px 18px rgba(0,0,0,0.05); }
+.bar { max-width: 1400px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
+.topbar { background: linear-gradient(100deg, var(--chrome) 0%, var(--chrome-2) 60%, #1b2350 100%); color: var(--chrome-ink); }
+.topbar .bar { min-height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand .logo { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #fff;
+  background: linear-gradient(135deg, #3b82f6, #7c5cf0); box-shadow: 0 4px 14px rgba(80,110,240,0.45), inset 0 1px 0 rgba(255,255,255,0.25); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; overflow: hidden; }
+.brand-name { font-weight: 700; font-size: 15.5px; letter-spacing: 0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status { flex: none; }
+.brand-sub { font-size: 11px; color: var(--chrome-muted); letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+.status { display: inline-flex; align-items: center; gap: 8px; margin-left: 10px; padding: 4px 11px; border-radius: 999px; font-size: 12px;
+  color: var(--chrome-ink); background: rgba(255,255,255,0.06); border: 1px solid var(--chrome-line); white-space: nowrap; }
+.status .pulse { width: 8px; height: 8px; border-radius: 50%; background: #9aa3b5; flex: none; }
+.status.ok .pulse { background: #22c55e; animation: pulse 2s ease-out infinite; }
+.status.bad .pulse { background: #ef4444; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); } 70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+@media (prefers-reduced-motion: reduce) { .status.ok .pulse { animation: none; } }
+.clock { font-size: 12.5px; color: var(--chrome-muted); white-space: nowrap; }
+.topbar .btn { background: rgba(255,255,255,0.06); border-color: var(--chrome-line); color: var(--chrome-ink); }
+.topbar .btn:hover { background: rgba(255,255,255,0.14); }
+.topbar .divider { width: 1px; height: 26px; background: var(--chrome-line); }
+.user { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 700;
+  color: #fff; background: linear-gradient(135deg, #0ea5a4, #3b82f6); box-shadow: 0 0 0 2px rgba(255,255,255,0.18); text-transform: uppercase; }
+.topbar .whoami { color: var(--chrome-muted); }
+.topbar .whoami b { color: var(--chrome-ink); }
+.topbar .btn.signout { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.45); color: #fecaca; font-weight: 600; }
+.topbar .btn.signout:hover { background: #dc2626; border-color: #dc2626; color: #fff; }
+.subbar { background: var(--surface); border-bottom: 1px solid var(--border); }
+.subbar .bar { min-height: 48px; }
+nav { display: flex; gap: 2px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; align-self: stretch; }
+nav::-webkit-scrollbar { display: none; }
+nav button { flex: none; }
+html, body { overflow-x: hidden; }
+nav button { border: 0; background: none; padding: 0 12px; cursor: pointer; color: var(--ink-2); display: inline-flex; align-items: center; gap: 7px;
+  position: relative; border-radius: 0; font-weight: 500; }
+nav button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+nav button:hover { color: var(--ink); background: var(--hover); }
+nav button[aria-selected="true"] { color: var(--accent); font-weight: 650; background: none; }
+nav button[aria-selected="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
+nav button[aria-selected="true"] svg { opacity: 1; }
+.range { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.range svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.spacer { flex: 1; }
+.ctl { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 980px) { .clock, .brand-sub { display: none; } }
+@media (max-width: 760px) {
+  .status #status-text { display: none; } .status { padding: 6px; margin-left: 4px; }
+  .topbar .divider { display: none; }
+  .subbar .bar { flex-wrap: wrap; row-gap: 0; padding-bottom: 6px; } .subbar nav { flex: 1 1 100%; min-height: 44px; }
+}
+@media (max-width: 480px) { .btn.signout span { display: none; } .brand-name { font-size: 14px; } }
+select, input[type=text], input[type=search] { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; min-width: 0; }
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 6px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--ink); text-decoration: none; font-size: 14px; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn.danger { color: var(--critical-text); }
+.btn.icon { padding: 6px 8px; }
+.live { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13px; }
+.live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.live.on .dot { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+
+.whoami { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.whoami b { color: var(--ink); font-weight: 600; }
+@media (max-width: 700px) { .whoami { display: none; } }
+main { max-width: 1400px; margin: 0 auto; padding: 16px; }
+section[hidden] { display: none; }
+.grid { display: grid; gap: 12px; }
+.kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+.card h2 .sub { font-weight: 400; color: var(--muted); }
+.kpi .label { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.kpi .value { font-size: 26px; font-weight: 650; margin-top: 2px; }
+.kpi .foot { font-size: 12px; color: var(--muted); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin-left: auto; font-weight: 400; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.chart { width: 100%; display: block; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 11px; }
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+
+/* level badge: icon shape + label, never colour alone */
+.lvl { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 12px; letter-spacing: .02em; }
+.lvl svg { flex: none; }
+.meter { display: inline-flex; align-items: center; gap: 8px; }
+.meter .track { width: 56px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.meter .fill { display: block; height: 100%; border-radius: 3px; }
+.meter .track, .sig .track { display: block; }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 12px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.pill.bad { color: var(--critical-text); }
+.pill.ok { color: var(--good-text); }
+.pill.block { color: var(--critical-text); font-weight: 600; }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+tbody tr.click { cursor: pointer; }
+tbody tr.click:hover { background: var(--hover); }
+td.mono { white-space: nowrap; }
+td.reasons { color: var(--ink-2); max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-align: left; }
+.linkish:hover { text-decoration: underline; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.filters input[type=search] { flex: 1 1 240px; }
+
+/* drawer */
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); background: var(--surface); border-left: 1px solid var(--border); box-shadow: var(--shadow); z-index: 40; transform: translateX(100%); transition: transform .18s ease; display: flex; flex-direction: column; }
+.drawer.open { transform: none; }
+.drawer .head { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.drawer .head h3 { margin: 0; font-size: 15px; flex: 1; }
+.drawer .body { padding: 14px 16px; overflow-y: auto; }
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; margin-bottom: 14px; }
+.kv dt { color: var(--muted); font-size: 12.5px; }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
+.sig { display: grid; grid-template-columns: 120px 1fr 54px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+.sig .track { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.sig .fill { display: block; height: 100%; background: var(--series); border-radius: 4px; }
+ul.reasons { margin: 4px 0 0; padding-left: 18px; color: var(--ink-2); }
+h4 { font-size: 12.5px; color: var(--muted); font-weight: 600; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+
+/* investigate */
+.entity-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.entity-head .name { font-size: 20px; font-weight: 650; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; background: var(--surface); cursor: pointer; font-size: 12.5px; }
+.chip:hover { background: var(--hover); }
+.statrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.stat .v { font-size: 20px; font-weight: 650; }
+.stat .l { font-size: 12px; color: var(--muted); }
+.banner { border-radius: 8px; padding: 10px 12px; margin: 10px 0; display: flex; gap: 10px; align-items: center; background: color-mix(in srgb, var(--critical) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--critical) 35%, transparent); }
+
+/* policy */
+.note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; }
+.formula { font-size: 17px; font-weight: 600; margin: 4px 0 2px; }
+.bandwrap { position: relative; margin: 28px 0 28px; }
+.bands { display: flex; height: 34px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.bands > div { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #fff; }
+.bands > div.med { color: #0b0b0b; }
+.bandwrap .tick { position: absolute; top: -21px; transform: translateX(-50%); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.bandwrap .tick::after { content: ""; position: absolute; left: 50%; top: 17px; height: 42px; border-left: 1px dashed var(--ink-2); }
+.bandwrap .end { position: absolute; bottom: -21px; font-size: 12px; color: var(--muted); }
+.rule-table td:first-child { color: var(--ink-2); }
+.rule-table td.v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.pgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); margin-top: 12px; }
+.ex-score { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.calc { color: var(--muted); font-size: 12px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 18px 20px; width: min(420px, calc(100vw - 32px)); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(0,0,0,0.35); }
+dialog h3 { margin: 0 0 6px; font-size: 16px; }
+#tip { position: fixed; z-index: 60; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; display: none; max-width: 260px; }
+#tip .t { color: var(--muted); margin-bottom: 4px; }
+#tip .r { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+/* notifications */
+.bell { position: relative; }
+.bell .badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--critical); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.bell.ring svg { animation: ring 0.9s ease-in-out 2; transform-origin: 50% 10%; }
+nav .count { display: inline-block; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px;
+  background: var(--warning); color: #1b1b1b; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; vertical-align: 1px; }
+.pill.wait { color: var(--warning-text, var(--ink)); font-weight: 600; }
+.checkrow { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; font-size: 13.5px; }
+@keyframes ring { 0%,100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+.notes { position: fixed; top: 56px; right: 16px; z-index: 40; width: min(440px, calc(100vw - 32px)); max-height: min(70vh, 620px);
+  display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+.notes[hidden] { display: none; }
+.notes .nh { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.notes .nh b { flex: 1; font-size: 15px; }
+.notes ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+.note { display: flex; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.note:hover { background: var(--hover); }
+.note.unread { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.note .sev { flex: none; width: 4px; border-radius: 2px; background: var(--muted); }
+.note.high .sev { background: var(--critical); } .note.medium .sev { background: var(--warning); } .note.info .sev { background: var(--accent); }
+.note .nt { font-weight: 600; } .note .nd { color: var(--ink-2); font-size: 12.5px; overflow-wrap: anywhere; } .note .nm { color: var(--muted); font-size: 12px; }
+.notes .empty { padding: 22px 14px; color: var(--muted); text-align: center; }
+#pops { position: fixed; top: 64px; right: 16px; z-index: 65; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+.pop { pointer-events: auto; display: flex; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--critical);
+  border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); animation: popin 0.25s ease-out; cursor: pointer; }
+.pop.medium { border-left-color: var(--warning); }
+.pop .pt { font-weight: 650; } .pop .pd { color: var(--ink-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.pop .px { margin-left: auto; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; align-self: flex-start; }
+@keyframes popin { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+#toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 70; display: none; }
+
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .three { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } .statrow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hide-sm { display: none; } }
+@media (max-width: 520px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <!-- Tier 1: command bar -->
+  <div class="topbar">
+    <div class="bar">
+      <div class="brand">
+        <span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span>
+        <span class="brand-text"><span class="brand-name">RiskGate Dashboard</span><span class="brand-sub">Security Operations · Adaptive MFA</span></span>
+      </div>
+      <div class="status" id="status" role="status" title="Connection to the risk engine"><span class="pulse"></span><span id="status-text">Connecting…</span></div>
+      <div class="spacer"></div>
+      <div class="ctl">
+        <span class="clock num" id="clock" aria-hidden="true"></span>
+        <button class="btn icon bell" id="bell" title="Notifications" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="badge" id="bellcount" hidden>0</span>
+        </button>
+        <button class="btn icon" id="theme" title="Toggle light / dark" aria-label="Toggle light or dark theme"></button>
+        <span class="divider" aria-hidden="true"></span>
+        <span class="user"><span class="avatar" id="avatar" aria-hidden="true">?</span><span class="whoami" id="whoami" hidden></span></span>
+        <a class="btn signout" href="/logout" title="Sign out of the dashboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          <span>Sign out</span></a>
+      </div>
+    </div>
+  </div>
+  <!-- Tier 2: navigation and time controls -->
+  <div class="subbar">
+    <div class="bar">
+      <nav role="tablist">
+        <button role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+        <button role="tab" data-tab="logs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Logs</button>
+        <button role="tab" data-tab="investigate"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Investigate</button>
+        <button role="tab" data-tab="registrations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Registrations<span class="count" id="regcount" hidden>0</span></button>
+        <button role="tab" data-tab="blocks"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Blocklist</button>
+        <button role="tab" data-tab="policy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Policy</button>
+      </nav>
+      <div class="spacer"></div>
+      <div class="ctl">
+        <label class="range"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <select id="range" aria-label="Time range">
+          <option value="1">Last hour</option>
+          <option value="24" selected>Last 24 hours</option>
+          <option value="168">Last 7 days</option>
+          <option value="720">Last 30 days</option>
+        </select></label>
+        <button class="btn live on" id="live" aria-pressed="true" title="Refresh every 5 seconds"><span class="dot"></span>Live</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- OVERVIEW -->
+  <section id="tab-overview">
+    <div class="grid kpis" id="kpis"></div>
+    <div class="grid two" style="margin-top:12px">
+      <div class="card">
+        <h2>Login assessments over time <span class="sub" id="bucket"></span>
+          <span class="legend" id="lvl-legend"></span></h2>
+        <svg class="chart" id="timeline" height="220"></svg>
+      </div>
+      <div class="card">
+        <h2>Average contribution to risk score <span class="sub">weight × signal</span></h2>
+        <div id="contrib"></div>
+      </div>
+    </div>
+    <div class="grid two" style="margin-top:12px">
+      <div class="card">
+        <h2>Risk score distribution <span class="sub">dashed lines = thresholds</span></h2>
+        <svg class="chart" id="hist" height="200"></svg>
+      </div>
+      <div class="card">
+        <h2>Alerts <span class="sub">denied or failed second factor</span></h2>
+        <div id="alerts" style="max-height:220px;overflow-y:auto"></div>
+      </div>
+    </div>
+    <div class="grid three" style="margin-top:12px">
+      <div class="card"><h2>Riskiest users</h2><div id="top-users"></div></div>
+      <div class="card"><h2>Riskiest IP addresses</h2><div id="top-ips"></div></div>
+      <div class="card"><h2>Riskiest devices</h2><div id="top-devices"></div></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>New accounts <span class="sub" id="reg-sub"></span></h2>
+      <div id="new-accts"></div>
+    </div>
+  </section>
+
+  <!-- LOGS -->
+  <section id="tab-logs" hidden>
+    <div class="card">
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search user, IP, device, location, reason…" aria-label="Search logs">
+        <select id="f-level" aria-label="Risk level"><option value="">All levels</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select>
+        <select id="f-outcome" aria-label="Outcome"><option value="">All outcomes</option><option value="success">Success</option><option value="fail_mfa">Failed 2nd factor</option><option value="denied">Denied</option><option value="fail_password">Wrong password</option><option value="unknown_user">Unknown user</option></select>
+        <span class="muted" id="logcount"></span>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Time</th><th>User</th><th>IP address</th><th class="hide-sm">Location</th><th class="hide-sm">Device</th><th>Risk score</th><th>Decision</th><th>Outcome</th><th class="hide-sm">Reasons</th></tr></thead>
+        <tbody id="logrows"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- INVESTIGATE -->
+  <section id="tab-investigate" hidden>
+    <div class="card">
+      <form class="filters" id="inv-form">
+        <select id="inv-kind" aria-label="Entity type"><option value="user">User</option><option value="ip">IP address</option><option value="device">Device</option></select>
+        <input type="search" id="inv-value" placeholder="Username, IP or device id" aria-label="Value to investigate" style="flex:1 1 240px">
+        <button class="btn primary" type="submit">Investigate</button>
+      </form>
+      <div id="inv"><div class="empty">Pick a user, IP address or device, or click one anywhere on the dashboard.</div></div>
+    </div>
+  </section>
+
+  <!-- REGISTRATIONS -->
+  <section id="tab-registrations" hidden>
+    <div class="card">
+      <h2>New accounts <span class="sub">low-risk sign-ups are approved automatically; risky ones wait here for you</span></h2>
+      <div class="filters">
+        <select id="r-status" aria-label="Registration status">
+          <option value="" selected>All new accounts</option>
+          <option value="pending">Waiting for approval</option>
+          <option value="approved">Approved</option>
+          <option value="blocked">Refused</option>
+        </select>
+        <span class="muted" id="regtotal"></span>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Time</th><th>Account</th><th>IP address</th><th class="hide-sm">Location</th><th class="hide-sm">Device</th><th>Risk score</th><th>Status</th><th>Decision</th><th class="hide-sm">Reasons</th></tr></thead>
+        <tbody id="regrows"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- BLOCKLIST -->
+  <section id="tab-blocks" hidden>
+    <div class="card">
+      <h2>Block a device, IP address or user <span class="sub">matching logins are scored CRITICAL and denied</span></h2>
+      <form class="filters" id="block-form">
+        <select id="b-kind" aria-label="Block type"><option value="device">Device</option><option value="ip">IP address</option><option value="user">User</option></select>
+        <input type="text" id="b-value" placeholder="Value" aria-label="Value to block" required style="flex:1 1 200px">
+        <input type="text" id="b-reason" placeholder="Reason (optional)" aria-label="Reason" style="flex:2 1 240px">
+        <button class="btn primary" type="submit">Block</button>
+      </form>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Type</th><th>Value</th><th>Reason</th><th>Blocked at</th><th></th></tr></thead>
+        <tbody id="blockrows"></tbody>
+      </table></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>Activity log <span class="sub">who signed in, blocked or unblocked what, and when</span></h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Time</th><th>Administrator</th><th>Action</th><th>Target</th><th>Reason</th></tr></thead>
+        <tbody id="auditrows"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- POLICY (read-only) -->
+  <section id="tab-policy" hidden>
+    <div id="policy"><div class="card empty">Loading policy…</div></div>
+  </section>
+</main>
+
+<aside class="drawer" id="drawer" aria-label="Login details">
+  <div class="head"><h3 id="d-title">Login details</h3><button class="btn icon" id="d-close" aria-label="Close">✕</button></div>
+  <div class="body" id="d-body"></div>
+</aside>
+<dialog id="confirm" aria-labelledby="c-title">
+  <form method="dialog" onsubmit="return false">
+    <h3 id="c-title">Block?</h3>
+    <div class="mono" id="c-value" style="overflow-wrap:anywhere;margin-bottom:8px"></div>
+    <p class="ink2" style="margin:0 0 12px">Every login that matches will be scored <b>CRITICAL</b> and denied until you unblock it.</p>
+    <label class="muted" for="c-reason" style="font-size:12.5px">Reason</label>
+    <input type="text" id="c-reason" style="width:100%;margin:4px 0 14px" maxlength="200">
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" id="c-cancel" type="button">Cancel</button>
+      <button class="btn primary" id="c-ok" type="submit" style="background:var(--critical)">Block</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="regdlg" aria-labelledby="r-title">
+  <form method="dialog" onsubmit="return false">
+    <h3 id="r-title">Refuse registration?</h3>
+    <div id="r-value" style="overflow-wrap:anywhere;margin-bottom:8px"></div>
+    <p class="ink2" style="margin:0 0 12px">The account cannot sign in. It is put on the blocklist so you can undo this later.</p>
+    <label class="checkrow"><input type="checkbox" id="r-ip"> <span>Also block the IP address <span class="mono" id="r-ipv"></span></span></label>
+    <label class="checkrow"><input type="checkbox" id="r-dev"> <span>Also block the device (browser) it came from</span></label>
+    <label class="muted" for="r-reason" style="font-size:12.5px">Reason</label>
+    <input type="text" id="r-reason" style="width:100%;margin:4px 0 14px" maxlength="200">
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" id="r-cancel" type="button">Cancel</button>
+      <button class="btn primary" id="r-ok" type="submit" style="background:var(--critical)">Refuse</button>
+    </div>
+  </form>
+</dialog>
+<div id="notes" class="notes" role="dialog" aria-label="Notifications" hidden>
+  <div class="nh"><b>Notifications</b>
+    <button class="btn" id="notes-desktop" type="button" title="Also show a Windows notification when something is blocked">Desktop alerts: off</button>
+    <button class="btn" id="notes-read" type="button">Mark all read</button>
+  </div>
+  <ul id="notelist"></ul>
+</div>
+<div id="pops" aria-live="assertive"></div>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const LEVELS = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
+const LVL = {
+  LOW:      { color: "var(--good)",     label: "LOW",      action: "Password only" },
+  MEDIUM:   { color: "var(--warning)",  label: "MEDIUM",   action: "Password + OTP" },
+  HIGH:     { color: "var(--high)",     label: "HIGH",     action: "Strong MFA" },
+  CRITICAL: { color: "var(--crit-level)", label: "CRITICAL", action: "Blocked" },
+};
+const lvl = l => LVL[l] || LVL.HIGH;   // tolerate unknown labels from older data
+const ACTION = { allow: "Password only", step_up: "OTP step-up", strong_mfa: "Strong MFA (code)", deny: "Blocked" };
+const SIGNAL_NAMES = { ip_reputation: "IP address", geolocation: "Location", device: "Device",
+                       time_of_access: "Login time", failed_logins: "Failed attempts" };
+const OUTCOME = { success: ["Success", "ok"], fail_mfa: ["Failed 2nd factor", "bad"], fail_password: ["Wrong password", "bad"],
+                  unknown_user: ["Unknown user", "bad"], denied: ["Denied", "bad"] };
+const fmtScore = v => (Math.round(v * 10) / 10).toString();   // 0-100 points, at most one decimal
+const state = { tab: "overview", hours: 24, live: true, summary: null, logs: [], inv: null, timer: null };
+
+// ---------- safe DOM helpers (all data goes in as text, never as HTML) ----------
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const NS = "http://www.w3.org/2000/svg";
+function s(tag, attrs, ...kids) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, v);
+  for (const c of kids.flat()) if (c != null) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+function lvlIcon(level, size = 12) {
+  const c = lvl(level).color, g = s("svg", { width: size, height: size, viewBox: "0 0 12 12", "aria-hidden": "true" });
+  if (level === "LOW") g.append(s("circle", { cx: 6, cy: 6, r: 5, fill: c }));
+  else if (level === "MEDIUM") g.append(s("path", { d: "M6 1 L11.5 11 H0.5 Z", fill: c }));
+  else if (level === "HIGH") g.append(s("path", { d: "M6 0.5 L11.5 6 L6 11.5 L0.5 6 Z", fill: c }),
+                s("path", { d: "M6 3.4 V6.6 M6 8.4 V8.5", stroke: "#fff", "stroke-width": 1.6, "stroke-linecap": "round" }));
+  else g.append(s("rect", { x: 1, y: 1, width: 10, height: 10, rx: 2, fill: c }),
+                s("path", { d: "M4 4 L8 8 M8 4 L4 8", stroke: "#fff", "stroke-width": 1.6, "stroke-linecap": "round" }));
+  return g;
+}
+const lvlBadge = level => h("span", { class: "lvl" }, lvlIcon(level), lvl(level).label);
+function meter(score, level) {
+  return h("span", { class: "meter" },
+    h("span", { class: "num", style: "min-width:30px;text-align:right" }, fmtScore(score)),
+    h("span", { class: "track" }, h("span", { class: "fill", style: `width:${Math.max(3, score)}%;background:${lvl(level).color}` })));
+}
+function outcomePill(o) {
+  if (!o) return h("span", { class: "pill" }, "pending");
+  const [t, cls] = OUTCOME[o] || [o, ""];
+  return h("span", { class: `pill ${cls}` }, t);
+}
+function decisionText(d) {
+  if (d.blocked) return h("span", { class: "pill block", title: "On the blocklist" }, "Blocklisted");
+  if (d.action === "deny") return h("span", { class: "pill block" }, "Blocked");
+  return h("span", { class: "ink2" }, ACTION[d.action] || d.action);
+}
+const fmtTime = (ts, withDate) => {
+  const d = new Date(ts * 1000);
+  const t = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return withDate || Date.now() / 1000 - ts > 86400 ? d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + t : t;
+};
+const place = d => d.country && d.country !== "??" ? `${d.city}, ${d.country}` : "unknown";
+const shortId = v => v && v.length > 14 ? v.slice(0, 8) + "…" + v.slice(-4) : (v || "—");
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 2600); }
+
+// ---------- API ----------
+async function api(path, body) {
+  const opt = body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "dashboard" }, body: JSON.stringify(body) } : {};
+  const r = await fetch(path, { credentials: "same-origin", ...opt });
+  if (r.status === 401) { location.href = "/login"; throw new Error("session expired"); }
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  return r.json();
+}
+
+// ---------- theme ----------
+function currentTheme() {
+  const t = document.documentElement.dataset.theme;
+  return t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+function paintThemeButton() {
+  const dark = currentTheme() === "dark";
+  const b = $("#theme"); b.replaceChildren();
+  b.append(dark
+    ? s("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2 },
+        s("circle", { cx: 12, cy: 12, r: 4 }), s("path", { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" }))
+    : s("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2 },
+        s("path", { d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" })));
+  b.title = dark ? "Switch to light theme" : "Switch to dark theme";
+}
+try { const t = localStorage.getItem("riskmon-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+$("#theme").addEventListener("click", () => {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("riskmon-theme", next); } catch (e) {}
+  paintThemeButton(); renderCurrent();
+});
+paintThemeButton();
+
+// ---------- tooltip ----------
+const tip = $("#tip");
+function showTip(ev, title, rows) {
+  tip.replaceChildren(h("div", { class: "t" }, title), ...rows.map(([k, v]) => h("div", { class: "r" }, k, h("b", { class: "num" }, v))));
+  tip.style.display = "block";
+  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.style.display = "none";
+
+// ---------- charts ----------
+function niceMax(v) { if (v <= 4) return Math.max(v, 1); const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p * 2) / 2 * p; }
+function axisY(svg, W, H, pad, max) {
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++) {
+    const v = max * i / ticks, y = H - pad.b - (H - pad.t - pad.b) * i / ticks;
+    svg.append(s("line", { x1: pad.l, x2: W - pad.r, y1: y, y2: y, stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }));
+    svg.append(s("text", { x: pad.l - 6, y: y + 3.5, "text-anchor": "end", class: "num" }, Number.isInteger(v) ? v : v.toFixed(1)));
+  }
+}
+function timelineChart(sum) {
+  const svg = $("#timeline"); svg.replaceChildren();
+  const W = svg.clientWidth || 600, H = 220, pad = { l: 34, r: 8, t: 8, b: 24 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const data = sum.timeline, n = data.length;
+  const max = niceMax(Math.max(1, ...data.map(d => LEVELS.reduce((a, l) => a + (d[l] || 0), 0))));
+  axisY(svg, W, H, pad, max);
+  const bw = (W - pad.l - pad.r) / n, inner = Math.max(1, Math.min(bw - 2, 28)), ph = H - pad.t - pad.b;
+  data.forEach((d, i) => {
+    const x = pad.l + i * bw + (bw - inner) / 2;
+    let y = H - pad.b;
+    const total = LEVELS.reduce((a, l) => a + (d[l] || 0), 0);
+    const g = s("g");
+    LEVELS.forEach((lv, j) => {
+      if (!d[lv]) return;
+      const hgt = d[lv] / max * ph;
+      const top = LEVELS.slice(j + 1).every(k => !d[k]);
+      const gap = top ? 0 : 2;  // 2px surface gap between stacked segments
+      g.append(s("rect", { x, y: y - hgt, width: inner, height: Math.max(1, hgt - gap), fill: LVL[lv].color, rx: top ? Math.min(3, inner / 2) : 0 }));
+      y -= hgt;
+    });
+    // hit target: full column
+    g.append(s("rect", { x: pad.l + i * bw, y: pad.t, width: bw, height: ph, fill: "transparent" }));
+    g.addEventListener("mousemove", ev => showTip(ev, fmtTime(d.t, sum.hours > 24) + (total ? "" : " · no logins"),
+      [["Total", total], ...LEVELS.map(l => [h("span", { class: "lvl" }, lvlIcon(l), LVL[l].action), d[l]])]));
+    g.addEventListener("mouseleave", hideTip);
+    svg.append(g);
+  });
+  const every = Math.ceil(n / Math.max(2, Math.floor((W - pad.l) / 80)));
+  data.forEach((d, i) => {
+    if (i % every) return;
+    const dt = new Date(d.t * 1000);
+    const lab = sum.hours > 24 ? dt.toLocaleDateString([], { month: "short", day: "numeric" }) : dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    svg.append(s("text", { x: pad.l + i * bw + bw / 2, y: H - 6, "text-anchor": "middle" }, lab));
+  });
+  const mins = sum.bucket_s / 60;
+  $("#bucket").textContent = "per " + (mins >= 60 ? (mins / 60) + " h" : mins + " min");
+}
+function histChart(sum) {
+  const svg = $("#hist"); svg.replaceChildren();
+  const W = svg.clientWidth || 600, H = 200, pad = { l: 34, r: 8, t: 14, b: 24 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const data = sum.score_hist, max = niceMax(Math.max(1, ...data)), ph = H - pad.t - pad.b, pw = W - pad.l - pad.r;
+  axisY(svg, W, H, pad, max);
+  const bw = pw / data.length, th = sum.thresholds;
+  data.forEach((c, i) => {
+    const lo = i * 5, mid = lo + 2.5, lv = mid >= th.block ? "CRITICAL" : mid >= th.high ? "HIGH" : mid >= th.low ? "MEDIUM" : "LOW";
+    const x = pad.l + i * bw + 1, hgt = c / max * ph;
+    if (c) svg.append(s("rect", { x, y: H - pad.b - hgt, width: Math.max(1, bw - 2), height: hgt, fill: LVL[lv].color, rx: 2 }));
+    const hit = s("rect", { x: pad.l + i * bw, y: pad.t, width: bw, height: ph, fill: "transparent" });
+    hit.addEventListener("mousemove", ev => showTip(ev, `Score ${lo}–${lo + 5}`, [["Logins", c], ["Level", LVL[lv].label]]));
+    hit.addEventListener("mouseleave", hideTip);
+    svg.append(hit);
+  });
+  [[th.low, "LOW | MEDIUM " + th.low], [th.high, "MEDIUM | HIGH " + th.high], [th.block, "HIGH | CRITICAL " + th.block]].forEach(([t, lab]) => {
+    if (t == null) return;
+    const x = pad.l + t / 100 * pw;
+    svg.append(s("line", { x1: x, x2: x, y1: pad.t - 6, y2: H - pad.b, stroke: "var(--ink-2)", "stroke-dasharray": "4 3", "stroke-width": 1 }));
+    svg.append(s("text", { x: x + 4, y: pad.t - 2, style: "fill:var(--ink-2)" }, lab));
+  });
+  for (let v = 0; v <= 100; v += 25) svg.append(s("text", { x: pad.l + v / 100 * pw, y: H - 6, "text-anchor": "middle", class: "num" }, v));
+}
+function contribBars(sum) {
+  const el = $("#contrib"); el.replaceChildren();
+  const c = sum.signal_contribution, total = Object.values(c).reduce((a, b) => a + b, 0);
+  const max = Math.max(...Object.keys(sum.weights).map(k => sum.weights[k]));
+  Object.keys(SIGNAL_NAMES).forEach(k => {
+    const v = c[k] || 0;
+    const row = h("div", { class: "sig" },
+      h("span", {}, SIGNAL_NAMES[k], h("span", { class: "muted" }, ` /${sum.weights[k]}`)),
+      h("span", { class: "track" }, h("span", { class: "fill", style: `width:${v / max * 100}%` })),
+      h("span", { class: "num ink2", style: "text-align:right" }, v.toFixed(1)));
+    row.addEventListener("mousemove", ev => showTip(ev, SIGNAL_NAMES[k], [["Max points", sum.weights[k]], ["Avg points", v.toFixed(2)],
+      ["Share of avg score", total ? Math.round(v / total * 100) + "%" : "—"]]));
+    row.addEventListener("mouseleave", hideTip);
+    el.append(row);
+  });
+  el.append(h("div", { class: "muted", style: "font-size:12px;margin-top:10px" },
+    "Average points each factor added (out of its maximum). Bar length is relative to the largest maximum. The five values add up to the average score of non-blocklisted logins (",
+    sum.avg_unblocked_score.toFixed(1), "); blocklisted logins are always 100."));
+}
+function topTable(el, rows, kind) {
+  el.replaceChildren();
+  if (!rows.length) { el.append(h("div", { class: "empty" }, "No data in this period")); return; }
+  el.append(h("table", {},
+    h("thead", {}, h("tr", {}, h("th", {}, kind === "device" ? "Device" : kind === "ip" ? "IP address" : "User"), h("th", {}, "Max score"), h("th", { class: "num" }, "Logins"), h("th", { class: "num" }, "High+"))),
+    h("tbody", {}, rows.map(r => h("tr", { class: "click", onclick: () => investigate(kind, r.value) },
+      h("td", { class: kind === "user" ? "" : "mono" }, kind === "device" ? shortId(r.value) : r.value),
+      h("td", {}, meter(r.max_score, levelOf(r.max_score))),
+      h("td", { class: "num" }, r.count), h("td", { class: "num" }, r.high + (r.critical || 0)))))));
+}
+const levelOf = sc => { const t = state.summary ? state.summary.thresholds : { low: 30, high: 60, block: 85 }; return sc >= t.block ? "CRITICAL" : sc >= t.high ? "HIGH" : sc >= t.low ? "MEDIUM" : "LOW"; };
+
+// ---------- overview ----------
+function kpi(label, value, foot, icon) {
+  return h("div", { class: "card kpi" }, h("div", { class: "label" }, icon, label), h("div", { class: "value num" }, value), h("div", { class: "foot" }, foot));
+}
+function renderOverview() {
+  const sum = state.summary; if (!sum) return;
+  const pct = n => sum.total ? Math.round(n / sum.total * 100) + "% of logins" : "—";
+  const A = sum.actions;
+  $("#kpis").replaceChildren(
+    kpi("Assessments", sum.total, `average risk score ${fmtScore(sum.avg_score)} / 100`),
+    kpi("Password only", A.allow, `LOW · ${pct(A.allow)}`, lvlIcon("LOW")),
+    kpi("OTP step-up", A.step_up, `MEDIUM · ${pct(A.step_up)}`, lvlIcon("MEDIUM")),
+    kpi("Strong MFA (code)", A.strong_mfa, `HIGH · ${pct(A.strong_mfa)}`, lvlIcon("HIGH")),
+    kpi("Blocked", A.deny, `CRITICAL · ${pct(A.deny)} · ${sum.blocked_attempts} by blocklist`, lvlIcon("CRITICAL")),
+    kpi("Active blocks", sum.active_blocks, `bands 0–${sum.thresholds.low - 1} · ${sum.thresholds.low}–${sum.thresholds.high - 1} · ${sum.thresholds.high}–${sum.thresholds.block - 1} · ${sum.thresholds.block}–100`));
+  $("#lvl-legend").replaceChildren(...LEVELS.map(l => h("span", {}, lvlIcon(l), `${LVL[l].label} · ${LVL[l].action}`)));
+  timelineChart(sum); histChart(sum); contribBars(sum);
+  const al = $("#alerts"); al.replaceChildren();
+  if (!sum.alerts.length) al.append(h("div", { class: "empty" }, "No alerts in this period"));
+  else al.append(h("table", { style: "table-layout:fixed" },
+    h("colgroup", {}, h("col", { style: "width:74px" }), h("col", { style: "width:20%" }), h("col", { style: "width:78px" }), h("col", {})),
+    h("tbody", {}, sum.alerts.map(d => h("tr", { class: "click", onclick: () => openDecision(d) },
+    h("td", { class: "muted num", style: "white-space:nowrap" }, fmtTime(d.ts)),
+    h("td", { style: "overflow:hidden;text-overflow:ellipsis" }, d.username), h("td", {}, lvlBadge(d.level)),
+    h("td", { class: "reasons", title: d.reasons.join("; ") }, d.reasons[0] || (d.outcome === "fail_mfa" ? "second factor failed" : "")))))));
+  topTable($("#top-users"), sum.top_users, "user");
+  topTable($("#top-ips"), sum.top_ips, "ip");
+  topTable($("#top-devices"), sum.top_devices, "device");
+  const R = sum.registrations || { total: 0, approved: 0, pending: 0, blocked: 0, recent: [] };
+  $("#reg-sub").textContent = `${R.total} in this period · ${R.approved} approved · ${R.pending} waiting · ${R.blocked} refused`;
+  const na = $("#new-accts"); na.replaceChildren();
+  if (!R.recent.length) na.append(h("div", { class: "empty" }, "No new accounts in this period"));
+  else na.append(h("div", { class: "tablewrap" }, h("table", {},
+    h("thead", {}, h("tr", {}, h("th", {}, "Time"), h("th", {}, "Account"), h("th", {}, "IP address"), h("th", { class: "hide-sm" }, "Location"), h("th", {}, "Risk score"), h("th", {}, "Status"))),
+    h("tbody", {}, R.recent.map(r => {
+      const [label, cls] = REG_STATUS[r.status] || [r.status, ""];
+      return h("tr", { class: "click", onclick: () => investigate("user", r.username) },
+        h("td", { class: "num muted", style: "white-space:nowrap" }, fmtTime(r.ts)),
+        h("td", {}, r.username), h("td", { class: "mono" }, r.ip),
+        h("td", { class: "hide-sm ink2" }, place(r), h("span", { class: "muted" }, r.category ? ` · ${r.category}` : "")),
+        h("td", {}, meter(r.score, REG_LEVEL(r.status))),
+        h("td", {}, h("span", { class: `pill ${cls}` }, label)));
+    })))),
+    h("div", { style: "margin-top:8px" }, h("button", { class: "linkish", onclick: () => selectTab("registrations") }, "All new accounts →")));
+}
+
+// ---------- logs ----------
+// A sign-in stopped at the password step never reached the risk assessment: no score, level or device.
+const notScored = () => h("span", { class: "muted", title: "Stopped at the password step, before the risk assessment" }, "not scored");
+function logRow(d) {
+  if (d.failed) return h("tr", { class: "click", onclick: () => openFailed(d) },
+    h("td", { class: "num muted", style: "white-space:nowrap" }, fmtTime(d.ts)),
+    h("td", {}, d.username),
+    h("td", { class: "mono" }, d.ip),
+    h("td", { class: "hide-sm ink2" }, place(d)),
+    h("td", { class: "hide-sm mono" }, "—"),
+    h("td", {}, notScored()),
+    h("td", {}, h("span", { class: "ink2" }, "Stopped at password")),
+    h("td", {}, outcomePill(d.outcome)),
+    h("td", { class: "hide-sm reasons", title: d.reasons.join("; ") }, d.reasons.join("; ")));
+  return h("tr", { class: "click", onclick: () => openDecision(d) },
+    h("td", { class: "num muted", style: "white-space:nowrap" }, fmtTime(d.ts)),
+    h("td", {}, d.username),
+    h("td", { class: "mono" }, d.ip),
+    h("td", { class: "hide-sm ink2" }, place(d)),
+    h("td", { class: "hide-sm mono", title: d.device_id || "" }, shortId(d.device_id)),
+    h("td", {}, h("span", { style: "display:inline-flex;gap:10px;align-items:center" }, meter(d.score, d.level), lvlBadge(d.level))),
+    h("td", {}, decisionText(d)),
+    h("td", {}, outcomePill(d.outcome)),
+    h("td", { class: "hide-sm reasons", title: d.reasons.join("; ") }, d.reasons.join("; ") || "—"));
+}
+async function loadLogs() {
+  const p = new URLSearchParams({ hours: state.hours, limit: 500, failed: 1 });
+  if ($("#q").value.trim()) p.set("q", $("#q").value.trim());
+  if ($("#f-level").value) p.set("level", $("#f-level").value);
+  if ($("#f-outcome").value) p.set("outcome", $("#f-outcome").value);
+  state.logs = (await api("/api/decisions?" + p)).decisions;
+  renderLogs();
+}
+function renderLogs() {
+  const tb = $("#logrows"); tb.replaceChildren();
+  if (!state.logs.length) tb.append(h("tr", {}, h("td", { colspan: 9, class: "empty" }, "No matching logins")));
+  else tb.append(...state.logs.map(logRow));
+  $("#logcount").textContent = `${state.logs.length} event${state.logs.length === 1 ? "" : "s"}`;
+}
+let qTimer;
+$("#q").addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(loadLogs, 250); });
+$("#f-level").addEventListener("change", loadLogs);
+$("#f-outcome").addEventListener("change", loadLogs);
+
+// ---------- decision drawer ----------
+function blockButtons(d) {
+  const mk = (kind, value, label) => value && h("button", { class: "btn danger", onclick: () => doBlock(kind, value, `from login ${fmtTime(d.ts, true)}`) }, "Block " + label);
+  const inv = (kind, value, label) => value && h("button", { class: "btn", onclick: () => investigate(kind, value) }, "Investigate " + label);
+  return [h("div", { class: "actions" }, inv("user", d.username, "user"), inv("ip", d.ip, "IP"), inv("device", d.device_id, "device")),
+          h("div", { class: "actions" }, mk("device", d.device_id, "device"), mk("ip", d.ip, "IP"), mk("user", d.username, "user"))];
+}
+function openDecision(d) {
+  const w = state.summary ? state.summary.weights : null;
+  $("#d-title").textContent = `Login by ${d.username}`;
+  const body = $("#d-body"); body.replaceChildren(
+    h("div", { style: "display:flex;gap:12px;align-items:center;margin-bottom:12px" },
+      h("span", { style: "font-size:28px;font-weight:650", class: "num" }, fmtScore(d.score), h("span", { class: "muted", style: "font-size:14px;font-weight:400" }, " / 100")),
+      lvlBadge(d.level), decisionText(d), outcomePill(d.outcome)),
+    h("dl", { class: "kv" },
+      h("dt", {}, "Time"), h("dd", {}, fmtTime(d.ts, true)),
+      h("dt", {}, "User"), h("dd", {}, d.username),
+      h("dt", {}, "IP address"), h("dd", { class: "mono" }, d.ip),
+      h("dt", {}, "Location"), h("dd", {}, place(d), h("span", { class: "muted" }, d.category ? ` · ${d.category}` : "")),
+      h("dt", {}, "Device id"), h("dd", { class: "mono" }, d.device_id || "—"),
+      h("dt", {}, "Browser / OS"), h("dd", {}, `${d.browser || "?"} on ${d.os || "?"}`)),
+    h("h4", {}, "Signal breakdown"),
+    ...Object.keys(SIGNAL_NAMES).map(k => {
+      const v = d.signals[k] || 0;
+      return h("div", { class: "sig" }, h("span", {}, SIGNAL_NAMES[k]),
+        h("span", { class: "track" }, h("span", { class: "fill", style: `width:${v * 100}%` })),
+        h("span", { class: "num ink2", style: "text-align:right" }, w ? `+${fmtScore(v * w[k])}` : v.toFixed(2)));
+    }),
+    h("div", { class: "muted", style: "font-size:12px" }, "Bar = how strongly the factor fired (0–100%). Number = points it added (signal × its maximum points)."),
+    h("h4", {}, "Reasons"),
+    d.reasons.length ? h("ul", { class: "reasons" }, d.reasons.map(r => h("li", {}, r))) : h("div", { class: "muted" }, "No risk factors"),
+    h("h4", {}, "Respond"), ...blockButtons(d));
+  $("#drawer").classList.add("open");
+}
+function openFailed(d) {
+  $("#d-title").textContent = `Failed sign-in: ${d.username}`;
+  $("#d-body").replaceChildren(
+    h("div", { style: "display:flex;gap:12px;align-items:center;margin-bottom:12px" }, notScored(), outcomePill(d.outcome)),
+    h("dl", { class: "kv" },
+      h("dt", {}, "Time"), h("dd", {}, fmtTime(d.ts, true)),
+      h("dt", {}, "Username tried"), h("dd", {}, d.username),
+      h("dt", {}, "IP address"), h("dd", { class: "mono" }, d.ip),
+      h("dt", {}, "Location"), h("dd", {}, place(d), h("span", { class: "muted" }, d.category ? ` · ${d.category}` : "")),
+      h("dt", {}, "Reason"), h("dd", {}, d.reasons.join("; "))),
+    h("div", { class: "muted", style: "font-size:12px" },
+      "The sign-in failed at the password step, so the risk engine did not score it. It still counts as a failed " +
+      "attempt for this account and this IP address in the next risk assessment, and many failures from one IP raise a notification."),
+    h("h4", {}, "Respond"),
+    h("div", { class: "actions" },
+      d.error !== "user_not_found" && h("button", { class: "btn", onclick: () => investigate("user", d.username) }, "Investigate user"),
+      h("button", { class: "btn", onclick: () => investigate("ip", d.ip) }, "Investigate IP")),
+    h("div", { class: "actions" },
+      h("button", { class: "btn danger", onclick: () => doBlock("ip", d.ip, `failed sign-ins, ${fmtTime(d.ts, true)}`) }, "Block IP")));
+  $("#drawer").classList.add("open");
+}
+$("#d-close").addEventListener("click", () => $("#drawer").classList.remove("open"));
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#drawer").classList.remove("open"); });
+
+// ---------- investigate ----------
+async function investigate(kind, value) {
+  $("#drawer").classList.remove("open");
+  $("#inv-kind").value = kind; $("#inv-value").value = value;
+  selectTab("investigate", false);
+  try { state.inv = await api(`/api/entity?kind=${encodeURIComponent(kind)}&value=${encodeURIComponent(value)}`); renderInv(); }
+  catch (e) { toast(e.message); }
+}
+$("#inv-form").addEventListener("submit", e => { e.preventDefault(); const v = $("#inv-value").value.trim(); if (v) investigate($("#inv-kind").value, v); });
+function scoreDots(decs) {
+  const svg = s("svg", { class: "chart", height: 150 });
+  requestAnimationFrame(() => {
+    const W = svg.clientWidth || 600, H = 150, pad = { l: 34, r: 10, t: 10, b: 22 };
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const ts = decs.map(d => d.ts), t0 = Math.min(...ts), t1 = Math.max(...ts), span = Math.max(1, t1 - t0);
+    const X = t => pad.l + (t - t0) / span * (W - pad.l - pad.r), Y = v => H - pad.b - v / 100 * (H - pad.t - pad.b);
+    [0, 25, 50, 75, 100].forEach(v => { svg.append(s("line", { x1: pad.l, x2: W - pad.r, y1: Y(v), y2: Y(v), stroke: v ? "var(--grid)" : "var(--axis)" })); svg.append(s("text", { x: pad.l - 6, y: Y(v) + 3.5, "text-anchor": "end" }, v)); });
+    const th = state.summary ? state.summary.thresholds : { low: 30, high: 60, block: 85 };
+    [th.low, th.high, th.block].forEach(t => svg.append(s("line", { x1: pad.l, x2: W - pad.r, y1: Y(t), y2: Y(t), stroke: "var(--ink-2)", "stroke-dasharray": "4 3" })));
+    const sorted = [...decs].sort((a, b) => a.ts - b.ts);
+    if (sorted.length > 1) svg.append(s("polyline", { points: sorted.map(d => `${X(d.ts)},${Y(d.score)}`).join(" "), fill: "none", stroke: "var(--axis)", "stroke-width": 1.5 }));
+    sorted.forEach(d => {
+      const g = s("g", { style: "cursor:pointer" });
+      g.append(s("circle", { cx: X(d.ts), cy: Y(d.score), r: 5, fill: lvl(d.level).color, stroke: "var(--surface)", "stroke-width": 2 }));
+      g.append(s("circle", { cx: X(d.ts), cy: Y(d.score), r: 11, fill: "transparent" }));
+      g.addEventListener("mousemove", ev => showTip(ev, fmtTime(d.ts, true), [["Score", fmtScore(d.score)], ["Level", lvl(d.level).label], ["Decision", ACTION[d.action] || d.action], ["IP", d.ip]]));
+      g.addEventListener("mouseleave", hideTip);
+      g.addEventListener("click", () => openDecision(d));
+      svg.append(g);
+    });
+    svg.append(s("text", { x: pad.l, y: H - 4 }, fmtTime(t0, true)), s("text", { x: W - pad.r, y: H - 4, "text-anchor": "end" }, fmtTime(t1, true)));
+  });
+  return svg;
+}
+function renderInv() {
+  const e = state.inv, el = $("#inv"); el.replaceChildren();
+  const label = { user: "User", ip: "IP address", device: "Device" }[e.kind];
+  const head = h("div", { class: "entity-head" },
+    h("div", {}, h("div", { class: "muted", style: "font-size:12px" }, label), h("div", { class: "name " + (e.kind === "user" ? "" : "mono") }, e.value)),
+    h("div", { class: "spacer" }),
+    e.block ? h("button", { class: "btn", onclick: () => doUnblock(e.kind, e.value) }, "Unblock " + label.toLowerCase())
+            : h("button", { class: "btn danger", onclick: () => doBlock(e.kind, e.value, "from investigation") }, "Block " + label.toLowerCase()));
+  el.append(head);
+  if (e.block) el.append(h("div", { class: "banner" }, lvlIcon("CRITICAL", 14),
+    h("span", {}, h("b", {}, "Blocked"), ` since ${fmtTime(e.block.created_ts, true)}`, e.block.reason ? ` — ${e.block.reason}` : "", ". Every login matching it is denied.")));
+  if (e.registration) {
+    const r = e.registration, [label] = REG_STATUS[r.status] || [r.status];
+    el.append(h("div", { class: "banner", style: "background:var(--surface-2);color:var(--ink)" }, lvlIcon(REG_LEVEL(r.status), 14),
+      h("span", {}, h("b", {}, "Self-registered"), ` ${fmtTime(r.ts, true)} from `, h("span", { class: "mono" }, r.ip),
+        ` (${place(r)}, ${r.category || "?"} network) · registration score ${fmtScore(r.score)} · `, h("b", {}, label),
+        r.decided_by && r.decided_by !== "risk engine" ? ` by ${r.decided_by}` : r.status !== "pending" ? " automatically" : "",
+        e.total ? "" : e.events.length ? ". Its first session, straight after registration, is in the authentication log below but has no risk score; later sign-ins are scored."
+                                         : ". No sign-ins yet.")));
+  }
+  e.blocked_related.forEach(b => el.append(h("div", { class: "banner" }, lvlIcon("CRITICAL", 14), h("span", {}, `Related ${b.kind} `, h("b", { class: "mono" }, b.value), " is blocked."))));
+  if (!e.total && !e.events.length) { if (!e.registration) el.append(h("div", { class: "empty" }, "No activity recorded for this " + label.toLowerCase())); return; }
+  el.append(h("div", { class: "statrow" },
+    ...[["Assessments", e.total], ["Average score", fmtScore(e.avg_score)], ["Highest score", fmtScore(e.max_score)],
+        ["First seen", e.first_seen ? fmtTime(e.first_seen, true) : "—"], ["Last seen", e.last_seen ? fmtTime(e.last_seen, true) : "—"]]
+      .map(([l, v]) => h("div", { class: "card stat" }, h("div", { class: "l" }, l), h("div", { class: "v num" }, v)))));
+  if (e.decisions.length) el.append(h("h4", {}, "Risk score over time"), scoreDots(e.decisions));
+  const chipRow = (title, kind, vals) => vals.length ? [h("h4", {}, title), h("div", { class: "chips" }, vals.map(v => h("button", { class: "chip " + (kind === "user" ? "" : "mono"), onclick: () => investigate(kind, v) }, kind === "device" ? shortId(v) : v)))] : [];
+  el.append(...chipRow("Users seen with this " + label.toLowerCase(), "user", e.related.users),
+            ...chipRow("IP addresses", "ip", e.related.ips),
+            ...chipRow("Devices", "device", e.related.devices));
+  if (e.places.length) el.append(h("h4", {}, "Locations"), h("div", { class: "chips" }, e.places.map(p => h("span", { class: "pill" }, p))));
+  el.append(h("h4", {}, "Risk assessments"), h("div", { class: "tablewrap" }, h("table", {},
+    h("thead", {}, h("tr", {}, h("th", {}, "Time"), h("th", {}, "User"), h("th", {}, "IP address"), h("th", { class: "hide-sm" }, "Device"), h("th", {}, "Risk score"), h("th", {}, "Decision"), h("th", {}, "Outcome"), h("th", { class: "hide-sm" }, "Reasons"))),
+    h("tbody", {}, e.decisions.map(d => h("tr", { class: "click", onclick: () => openDecision(d) },
+      h("td", { class: "num muted", style: "white-space:nowrap" }, fmtTime(d.ts, true)), h("td", {}, d.username), h("td", { class: "mono" }, d.ip),
+      h("td", { class: "hide-sm mono" }, shortId(d.device_id)),
+      h("td", {}, h("span", { style: "display:inline-flex;gap:10px;align-items:center" }, meter(d.score, d.level), lvlBadge(d.level))),
+      h("td", {}, decisionText(d)), h("td", {}, outcomePill(d.outcome)), h("td", { class: "hide-sm reasons" }, d.reasons.join("; ") || "—")))))));
+  if (e.events.length) el.append(h("h4", {}, "Authentication log"), h("div", { class: "tablewrap" }, h("table", {},
+    h("thead", {}, h("tr", {}, h("th", {}, "Time"), h("th", {}, "User"), h("th", {}, "IP address"), h("th", { class: "hide-sm" }, "Location"), h("th", { class: "hide-sm" }, "Device"), h("th", {}, "Outcome"))),
+    h("tbody", {}, e.events.slice(0, 100).map(v => h("tr", {},
+      h("td", { class: "num muted", style: "white-space:nowrap" }, fmtTime(v.ts, true)), h("td", {}, v.username), h("td", { class: "mono" }, v.ip),
+      h("td", { class: "hide-sm ink2" }, place(v)), h("td", { class: "hide-sm mono" }, shortId(v.device_id)),
+      h("td", {}, outcomePill(v.outcome))))))));
+}
+
+// ---------- blocklist ----------
+function askReason(kind, value, reason) {
+  return new Promise(resolve => {
+    const dlg = $("#confirm");
+    $("#c-title").textContent = `Block ${{ device: "device", ip: "IP address", user: "user" }[kind]}?`;
+    $("#c-value").textContent = value;
+    $("#c-reason").value = reason || "";
+    const done = ok => { dlg.close(); resolve(ok ? $("#c-reason").value.trim() : null); };
+    $("#c-ok").onclick = () => done(true);
+    $("#c-cancel").onclick = () => done(false);
+    dlg.oncancel = e => { e.preventDefault(); done(false); };
+    dlg.showModal();
+    $("#c-reason").select();
+  });
+}
+async function doBlock(kind, value, reason) {
+  const why = await askReason(kind, value, reason);
+  if (why === null) return;
+  try { await api("/api/blocks", { kind, value, reason: why }); toast(`Blocked ${kind} ${shortId(value)}`); await refresh(true); if (state.inv && state.inv.value === value) investigate(kind, value); }
+  catch (e) { toast("Could not block: " + e.message); }
+}
+async function doUnblock(kind, value) {
+  try { await api("/api/unblock", { kind, value }); toast(`Unblocked ${kind} ${shortId(value)}`); await refresh(true); if (state.inv && state.inv.value === value) investigate(kind, value); }
+  catch (e) { toast("Could not unblock: " + e.message); }
+}
+async function loadAudit() {
+  const rows = (await api("/api/audit?limit=100")).audit, tb = $("#auditrows"); tb.replaceChildren();
+  if (!rows.length) { tb.append(h("tr", {}, h("td", { colspan: 5, class: "empty" }, "No administrator activity yet"))); return; }
+  const label = { block: "Blocked", unblock: "Unblocked", "sign-in": "Signed in" };
+  const kinds = { device: "Device", ip: "IP address", user: "User" };
+  tb.append(...rows.map(a => h("tr", {},
+    h("td", { class: "num muted", style: "white-space:nowrap" }, fmtTime(a.ts, true)),
+    h("td", {}, a.actor, h("span", { class: "muted" }, a.via ? ` · ${a.via}` : "")),
+    h("td", {}, a.action === "block" ? h("span", { class: "pill block" }, label[a.action]) : h("span", { class: "pill" }, label[a.action] || a.action)),
+    h("td", { class: a.kind && a.kind !== "user" ? "mono" : "" }, a.kind ? `${kinds[a.kind] || a.kind}: ${a.kind === "device" ? shortId(a.value) : a.value}` : "—"),
+    h("td", { class: "ink2" }, a.reason || "—"))));
+}
+async function loadBlocks() {
+  loadAudit().catch(() => {});
+  const rows = (await api("/api/blocks")).blocks, tb = $("#blockrows"); tb.replaceChildren();
+  if (!rows.length) { tb.append(h("tr", {}, h("td", { colspan: 5, class: "empty" }, "Nothing is blocked"))); return; }
+  tb.append(...rows.map(b => h("tr", {},
+    h("td", {}, { device: "Device", ip: "IP address", user: "User" }[b.kind]),
+    h("td", {}, h("button", { class: "linkish " + (b.kind === "user" ? "" : "mono"), onclick: () => investigate(b.kind, b.value) }, b.value)),
+    h("td", { class: "ink2" }, b.reason || "—"), h("td", { class: "num muted" }, fmtTime(b.created_ts, true)),
+    h("td", { style: "text-align:right" }, h("button", { class: "btn", onclick: () => doUnblock(b.kind, b.value) }, "Unblock")))));
+}
+$("#block-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const kind = $("#b-kind").value, value = $("#b-value").value.trim(), reason = $("#b-reason").value.trim();
+  if (!value) return;
+  try { await api("/api/blocks", { kind, value, reason }); $("#b-value").value = ""; $("#b-reason").value = ""; toast(`Blocked ${kind} ${shortId(value)}`); loadBlocks(); }
+  catch (err) { toast("Could not block: " + err.message); }
+});
+
+// ---------- registrations (self-registered accounts and their approval) ----------
+const REG_STATUS = { pending: ["Waiting", "wait"], approved: ["Approved", "ok"], blocked: ["Refused", "block"] };
+const REG_LEVEL = st => st === "blocked" ? "CRITICAL" : st === "pending" ? "MEDIUM" : "LOW";
+function regBadge(n) { const b = $("#regcount"); b.textContent = n > 99 ? "99+" : n; b.hidden = !n; }
+function askRefuse(r) {
+  return new Promise(resolve => {
+    const dlg = $("#regdlg");
+    $("#r-value").replaceChildren(h("b", {}, r.username), r.email ? ` · ${r.email}` : "");
+    $("#r-ipv").textContent = r.ip;
+    $("#r-ip").checked = false; $("#r-dev").checked = false; $("#r-dev").disabled = !r.device_id;
+    $("#r-reason").value = "";
+    const done = ok => { dlg.close(); resolve(ok ? { reason: $("#r-reason").value.trim(), block_ip: $("#r-ip").checked, block_device: $("#r-dev").checked } : null); };
+    $("#r-ok").onclick = () => done(true);
+    $("#r-cancel").onclick = () => done(false);
+    dlg.oncancel = e => { e.preventDefault(); done(false); };
+    dlg.showModal();
+    $("#r-reason").focus();
+  });
+}
+async function decideReg(r, decision) {
+  let extra = {};
+  if (decision === "block") { extra = await askRefuse(r); if (!extra) return; }
+  try {
+    await api("/api/registrations/decide", { id: r.id, decision, ...extra });
+    toast(decision === "approve" ? `Approved ${r.username}: the account can sign in now` : `Refused ${r.username}`);
+    await loadRegs();
+  } catch (e) { toast("Could not save: " + e.message); }
+}
+async function loadRegs() {
+  const st = $("#r-status").value;
+  const res = await api("/api/registrations?limit=500" + (st ? "&status=" + st : ""));
+  regBadge(res.pending);
+  const rows = res.registrations, tb = $("#regrows"); tb.replaceChildren();
+  $("#regtotal").textContent = `${rows.length} account${rows.length === 1 ? "" : "s"}`;
+  if (!rows.length) { tb.append(h("tr", {}, h("td", { colspan: 9, class: "empty" }, st === "pending" ? "No accounts are waiting for approval" : "No registrations yet"))); return; }
+  tb.append(...rows.map(r => {
+    const [label, cls] = REG_STATUS[r.status] || [r.status, ""];
+    const who = r.decided_by ? (r.decided_by === "risk engine" ? "automatically" : `by ${r.decided_by}`) : "";
+    return h("tr", {},
+      h("td", { class: "num muted", style: "white-space:nowrap" }, fmtTime(r.ts, true)),
+      h("td", {}, h("button", { class: "linkish", onclick: () => investigate("user", r.username) }, r.username),
+        r.email ? h("div", { class: "muted", style: "font-size:12px" }, r.email) : null),
+      h("td", {}, h("button", { class: "linkish mono", onclick: () => investigate("ip", r.ip) }, r.ip)),
+      h("td", { class: "hide-sm ink2" }, place(r), h("span", { class: "muted" }, r.category ? ` · ${r.category}` : "")),
+      h("td", { class: "hide-sm mono", title: `${r.browser || "?"} on ${r.os || "?"} · ${r.device_id || ""}` }, shortId(r.device_id)),
+      h("td", {}, meter(r.score, REG_LEVEL(r.status))),
+      h("td", {}, h("span", { class: `pill ${cls}` }, label), who ? h("div", { class: "muted", style: "font-size:12px" }, who) : null),
+      h("td", { style: "white-space:nowrap" },
+        r.status !== "approved" ? h("button", { class: "btn", onclick: () => decideReg(r, "approve") }, "Approve") : null, " ",
+        r.status !== "blocked" ? h("button", { class: "btn danger", onclick: () => decideReg(r, "block") }, "Refuse") : null),
+      h("td", { class: "hide-sm reasons", title: r.reasons.join("; ") }, r.reasons.join("; ") || "—"));
+  }));
+}
+$("#r-status").addEventListener("change", () => loadRegs().catch(e => toast(e.message)));
+
+// ---------- policy (read-only view of the engine configuration) ----------
+async function loadPolicy() { state.policy = await api("/api/policy"); renderPolicy(); }
+function renderPolicy() {
+  const p = state.policy; if (!p) return;
+  const c = p.config, w = c.weights, lo = c.low_threshold, hi = c.high_threshold, blk = c.block_score;
+  const level = sc => sc >= blk ? "CRITICAL" : sc >= hi ? "HIGH" : sc >= lo ? "MEDIUM" : "LOW";
+  const f2 = v => (+v).toFixed(2);
+  const pts = v => fmtScore(v);
+  const ruleTable = rows => h("table", { class: "rule-table" }, h("tbody", {}, rows.map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", { class: "v" }, v)))));
+  // rule value shown as "signal → points"
+  const rv = (key, s) => `${f2(s)} → ${pts(s * w[key])} pts`;
+  const sigCard = (key, title, desc, rows) => h("div", { class: "card" },
+    h("h2", {}, title, h("span", { class: "sub" }, `up to ${w[key]} points`)),
+    h("div", { class: "ink2", style: "font-size:13px;margin-bottom:8px" }, desc), ruleTable(rows));
+  const fmtWin = s => s % 3600 === 0 ? `${s / 3600} h` : `${Math.round(s / 60)} min`;
+  const blockCats = c.block_ip_categories.join(" or ");
+
+  // worked examples, computed from the live configuration (sign = a clear sign of attack)
+  const U = c.ip_unfamiliar;
+  const ex = [
+    ["Usual login", "known device, network, place and hour", {}, ""],
+    ["New browser or device", "everything else familiar", { device: c.device_new }, ""],
+    ["Several wrong passwords, then the right one", "known device, network and place", { failed_logins: 1 }, ""],
+    ["New device on a new network", "same city, e.g. a new phone on mobile data", { device: c.device_new, ip_reputation: U }, ""],
+    ["Commercial VPN on a known laptop", "hosting IP, appears in another country", { ip_reputation: Math.max(U, c.ip_category_scores.hosting), geolocation: c.geo_new_country }, ""],
+    ["Travel abroad with a new phone", "new network, new country, new device", { ip_reputation: U, geolocation: c.geo_new_country, device: c.device_new }, ""],
+    ["Account takeover via Tor", "Tor exit, new country, new device", { ip_reputation: Math.max(U, c.ip_category_scores.tor), geolocation: c.geo_new_country, device: c.device_new }, "tor IP"],
+    ["Credential-stuffing bot", "malicious IP, impossible travel, new device, many failures",
+      { ip_reputation: Math.max(U, c.ip_category_scores.malicious), geolocation: c.geo_impossible_travel, device: c.device_new, failed_logins: 1 }, "malicious IP"],
+  ].map(([name, what, s, sign]) => {
+    const parts = p.signals.filter(k => s[k]).map(k => [k, s[k]]);
+    const r = parts.reduce((a, [k, v]) => a + w[k] * v, 0);
+    const base = level(r);
+    const signs = base === "HIGH" || base === "CRITICAL" ? [sign, r >= blk ? `score ≥ ${blk}` : ""].filter(Boolean) : [];
+    const lv = signs.length ? "CRITICAL" : base;
+    const decision = lv === "LOW" ? "password only" : lv === "MEDIUM" ? "password + OTP"
+      : lv === "CRITICAL" ? `blocked (${signs.join(", ")})` : "password + strong MFA (one-time code)";
+    return h("div", { class: "card" },
+      h("div", { style: "display:flex;align-items:center;gap:10px" }, h("b", { style: "flex:1" }, name), h("span", { class: "ex-score" }, pts(r)), lvlBadge(lv)),
+      h("div", { class: "ink2", style: "font-size:13px;margin:2px 0 6px" }, what, " → ", h("b", {}, decision)),
+      h("div", { class: "calc" }, parts.length ? parts.map(([k, v]) => v === 1 ? `${w[k]}` : `${w[k]}×${f2(v)}`).join(" + ") + ` = ${pts(r)}` : "no risk factor → 0"));
+  });
+
+  const maxW = Math.max(...Object.values(w));
+  $("#policy").replaceChildren(
+    h("div", { class: "card" },
+      h("h2", {}, "How a login is decided", h("span", { class: "sub" }, "weighted risk score, 0–100 points")),
+      h("div", { class: "formula" }, "R = Σ pointsᵢ × sᵢ"),
+      h("div", { class: "ink2", style: "font-size:13px" }, "Each risk factor fires with a strength sᵢ from 0 (normal) to 1 (fully suspicious) and adds up to its maximum points. The maximums add up to 100, so R runs from 0 to 100."),
+      h("div", { class: "bandwrap", role: "img", "aria-label": `LOW 0 to ${lo - 1}, MEDIUM ${lo} to ${hi - 1}, HIGH ${hi} to ${blk - 1}, CRITICAL ${blk} to 100` },
+        h("div", { class: "bands" },
+          h("div", { style: `flex:${lo};background:var(--good)` }, `LOW 0–${lo - 1}`),
+          h("div", { class: "med", style: `flex:${hi - lo};background:var(--warning)` }, `MEDIUM ${lo}–${hi - 1}`),
+          h("div", { style: `flex:${blk - hi};background:var(--high)` }, `HIGH ${hi}–${blk - 1}`),
+          h("div", { style: `flex:${100 - blk};background:var(--crit-level)` }, `CRITICAL ${blk}–100`)),
+        h("span", { class: "tick", style: `left:${lo}%` }, `${lo}`),
+        h("span", { class: "tick", style: `left:${hi}%` }, `${hi}`),
+        h("span", { class: "tick", style: `left:${blk}%` }, `${blk}`),
+        h("span", { class: "end", style: "left:0" }, "0"), h("span", { class: "end", style: "right:0" }, "100")),
+      h("div", { class: "tablewrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, h("th", {}, "Risk level"), h("th", {}, "Score"), h("th", {}, "Decision"), h("th", {}, "What the user has to do"))),
+        h("tbody", {},
+          h("tr", {}, h("td", {}, lvlBadge("LOW")), h("td", { class: "num" }, `0–${lo - 1}`), h("td", {}, "Allow"), h("td", { class: "ink2" }, "Password only")),
+          h("tr", {}, h("td", {}, lvlBadge("MEDIUM")), h("td", { class: "num" }, `${lo}–${hi - 1}`), h("td", {}, "Step-up"), h("td", { class: "ink2" }, "Password + one-time code (OTP app)")),
+          h("tr", {}, h("td", {}, lvlBadge("HIGH")), h("td", { class: "num" }, `${hi}–${blk - 1}`), h("td", {}, "Strong MFA"),
+            h("td", { class: "ink2" }, "Password + strong MFA: a one-time code from the authenticator app the user already set up. Users without an authenticator are blocked.")),
+          h("tr", {}, h("td", {}, lvlBadge("CRITICAL")), h("td", { class: "num" }, `${blk}–100`), h("td", {}, h("span", { class: "pill block" }, "Block")),
+            h("td", { class: "ink2" }, `A score of ${blk} or more, or a HIGH login with a clear sign of attack: ${blockCats} IP` +
+              (c.block_impossible_travel ? " or impossible travel" : "") + `. “Sign-in blocked … contact the IT help desk.”`)),
+          h("tr", {}, h("td", {}, h("span", { class: "pill block" }, "Blocklisted")), h("td", { class: "num" }, "100"), h("td", {}, "Block"),
+            h("td", { class: "ink2" }, `Device, IP or user on the blocklist (${p.active_blocks} active), whatever the factors say`))))),
+      h("div", { class: "muted", style: "font-size:12.5px;margin-top:8px" },
+        (p.retention_days ? `Login history and decisions are deleted after ${p.retention_days} days; blocks and the activity log are kept. ` : "") +
+        "Applies to System A (adaptive realm). System B (static realm) asks every user for a one-time code and never consults the risk engine.")),
+
+    h("div", { class: "card", style: "margin-top:12px" },
+      h("h2", {}, "Risk factors and their points", h("span", { class: "sub" }, "they add up to 100")),
+      ...p.signals.map(k => h("div", { class: "sig" }, h("span", {}, SIGNAL_NAMES[k]),
+        h("span", { class: "track" }, h("span", { class: "fill", style: `width:${w[k] / maxW * 100}%` })),
+        h("span", { class: "num ink2", style: "text-align:right" }, `${w[k]} pts`)))),
+
+    h("div", { class: "pgrid" },
+      sigCard("device", "New device", "Device id from a long-lived cookie set by Keycloak, compared with the user's earlier devices.", [
+        ["Known device", rv("device", c.device_known)], ["New device id, same browser and OS as a known one", rv("device", c.device_partial)],
+        ["New device", rv("device", c.device_new)]]),
+      sigCard("geolocation", "Unusual location", "Compared with the places of the user's earlier successful logins. The highest matching rule wins.", [
+        ["Known city", rv("geolocation", 0)], ["New city, known country", rv("geolocation", c.geo_new_city)], ["New country", rv("geolocation", c.geo_new_country)],
+        [`Impossible travel (> ${c.impossible_travel_kmh} km/h over ≥ ${c.impossible_travel_min_km} km)`, rv("geolocation", c.geo_impossible_travel)],
+        [`New user (fewer than ${c.min_history} successful logins)`, rv("geolocation", p.cold_start_geo)]]),
+      sigCard("failed_logins", "Multiple failed attempts", `Failed logins in the last ${fmtWin(c.failure_window_s)}; the larger of the two ratios is used, capped at 1.`, [
+        ["Failures on this account", `n ÷ ${c.account_failures_for_max}`], ["Accounts that failed from this IP", `n ÷ ${c.ip_accounts_for_max}`],
+        [`Full ${w.failed_logins} points at`, `${c.account_failures_for_max} failures or ${c.ip_accounts_for_max} accounts`]]),
+      sigCard("ip_reputation", "Unfamiliar IP address", "The larger of: the network is one the user has never logged in from, or the network's reputation.", [
+        ["Network the user has used before", rv("ip_reputation", 0)], ["Unfamiliar network", rv("ip_reputation", U)],
+        ...Object.entries(c.ip_category_scores).filter(([, v]) => v > 0).sort((a, b) => a[1] - b[1])
+          .map(([k, v]) => [`${k[0].toUpperCase() + k.slice(1)} network`, rv("ip_reputation", v)])]),
+      sigCard("time_of_access", "Unusual login time", "Local hour of the login compared with the hours of the user's earlier successful logins.", [
+        [`Within ±${c.hour_tolerance} h of a usual hour`, rv("time_of_access", 0)], ["Outside all usual hours", rv("time_of_access", 1)],
+        [`Fewer than ${c.min_history_for_time} successful logins (not judged yet)`, rv("time_of_access", 0)]])),
+
+    h("div", { class: "card", style: "margin-top:12px" },
+      h("h2", {}, "Worked examples", h("span", { class: "sub" }, "calculated from the settings above")),
+      h("div", { class: "pgrid", style: "margin-top:0" }, ex)));
+}
+
+// ---------- notifications (blocked malicious IPs / devices, user reports, new-device alerts) ----------
+const notes = { last: null, items: [], open: false };
+const NOTE_KIND = { malicious_ip: "Malicious IP", blocklist: "Blocklist", auto_block: "Automatic block",
+                    user_report: "User report", new_device: "New-device alert",
+                    registration_pending: "New account", registration_blocked: "New account",
+                    failed_logins: "Failed sign-ins" };
+function desktopOn() { try { return localStorage.getItem("riskmon-desktop") === "1" && "Notification" in window && Notification.permission === "granted"; } catch (e) { return false; } }
+function paintDesktopButton() { $("#notes-desktop").textContent = "Desktop alerts: " + (desktopOn() ? "on" : "off"); }
+function openNote(n) {
+  api("/api/notifications/read", { ids: [n.id] }).then(pollNotes).catch(() => {});
+  closeNotes();
+  if (n.kind.startsWith("registration_")) { $("#r-status").value = n.kind === "registration_pending" ? "pending" : ""; selectTab("registrations"); }
+  else if (n.device_id &&(n.kind === "blocklist" || n.kind === "user_report") ) investigate("device", n.device_id);
+  else if (n.ip && (n.kind === "malicious_ip" || n.kind === "failed_logins")) investigate("ip", n.ip);
+  else if (n.username) investigate("user", n.username);
+}
+function noteMeta(n) {
+  return `${NOTE_KIND[n.kind] || n.kind} · ${fmtTime(n.last_ts, true)}` + (n.count > 1 ? ` · ${n.count} times` : "");
+}
+function renderNotes() {
+  const ul = $("#notelist"); ul.replaceChildren();
+  if (!notes.items.length) { ul.append(h("li", { class: "empty" }, "No notifications yet. Blocked malicious IPs and devices will appear here.")); return; }
+  ul.append(...notes.items.map(n => h("li", { class: `note ${n.severity}${n.read ? "" : " unread"}`, tabindex: 0, onclick: () => openNote(n),
+      onkeydown: e => { if (e.key === "Enter") openNote(n); } },
+    h("span", { class: "sev", "aria-hidden": "true" }),
+    h("div", {}, h("div", { class: "nt" }, n.title), h("div", { class: "nd" }, n.detail || ""), h("div", { class: "nm" }, noteMeta(n))))));
+}
+function popUp(n) {
+  const el = h("div", { class: `pop ${n.severity}`, role: "alert", onclick: () => { el.remove(); openNote(n); } },
+    h("div", {}, h("div", { class: "pt" }, n.title), h("div", { class: "pd" }, n.detail || "")),
+    h("button", { class: "px", "aria-label": "Dismiss", onclick: e => { e.stopPropagation(); el.remove(); } }, "×"));
+  $("#pops").prepend(el);
+  while ($("#pops").children.length > 4) $("#pops").lastChild.remove();
+  setTimeout(() => el.remove(), 10000);
+  if (desktopOn()) { try { const d = new Notification("RiskGate Dashboard: " + n.title, { body: n.detail || "", tag: "riskmon-" + n.id }); d.onclick = () => { focus(); openNote(n); }; } catch (e) {} }
+}
+async function pollNotes() {
+  let r; try { r = await api("/api/notifications?limit=50"); } catch (e) { return; }
+  notes.items = r.notifications;
+  if (r.pending_registrations != null) regBadge(r.pending_registrations);
+  const badge = $("#bellcount");
+  badge.textContent = r.unread > 99 ? "99+" : r.unread; badge.hidden = !r.unread;
+  $("#bell").title = r.unread ? `${r.unread} unread notification${r.unread > 1 ? "s" : ""}` : "Notifications";
+  if (notes.last !== null) {
+    const fresh = r.notifications.filter(n => n.id > notes.last && !n.read && n.severity !== "info").reverse();
+    fresh.forEach(popUp);
+    if (fresh.length) { $("#bell").classList.remove("ring"); void $("#bell").offsetWidth; $("#bell").classList.add("ring"); if (state.tab === "blocks") loadBlocks().catch(() => {}); if (state.tab === "registrations") loadRegs().catch(() => {}); }
+  }
+  notes.last = Math.max(notes.last || 0, r.latest_id || 0, ...r.notifications.map(n => n.id));
+  if (notes.open) renderNotes();
+}
+function closeNotes() { notes.open = false; $("#notes").hidden = true; $("#bell").setAttribute("aria-expanded", "false"); }
+$("#bell").addEventListener("click", e => {
+  e.stopPropagation();
+  notes.open = !notes.open; $("#notes").hidden = !notes.open; $("#bell").setAttribute("aria-expanded", notes.open);
+  if (notes.open) { renderNotes(); paintDesktopButton(); }
+});
+$("#notes").addEventListener("click", e => e.stopPropagation());
+document.addEventListener("click", () => { if (notes.open) closeNotes(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && notes.open) closeNotes(); });
+$("#notes-read").addEventListener("click", async () => { try { await api("/api/notifications/read", {}); await pollNotes(); renderNotes(); } catch (e) { toast(e.message); } });
+$("#notes-desktop").addEventListener("click", async () => {
+  if (!("Notification" in window)) { toast("This browser does not support desktop notifications"); return; }
+  if (desktopOn()) { try { localStorage.setItem("riskmon-desktop", "0"); } catch (e) {} paintDesktopButton(); return; }
+  const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+  if (perm !== "granted") { toast("Desktop notifications were not allowed by the browser"); return; }
+  try { localStorage.setItem("riskmon-desktop", "1"); } catch (e) {}
+  paintDesktopButton(); toast("Desktop alerts on: blocked sign-ins also show as Windows notifications");
+});
+pollNotes();
+setInterval(() => pollNotes(), 5000);
+
+// ---------- tabs, refresh ----------
+function selectTab(tab, load = true) {
+  state.tab = tab;
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  document.querySelectorAll("main > section").forEach(sec => sec.hidden = sec.id !== "tab-" + tab);
+  try { localStorage.setItem("riskmon-tab", tab); } catch (e) {}
+  if (load) refresh(true);
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+function renderCurrent() { if (state.tab === "overview") renderOverview(); if (state.tab === "investigate" && state.inv) renderInv(); }
+async function refresh(force) {
+  try {
+    if (state.tab === "overview" || force) { state.summary = await api("/api/summary?hours=" + state.hours); if (state.tab === "overview") renderOverview(); }
+    if (state.tab === "logs") await loadLogs();
+    if (state.tab === "blocks") await loadBlocks();
+    if (state.tab === "registrations") await loadRegs();
+    if (state.tab === "policy" && force) await loadPolicy();
+    setStatus(true);
+  } catch (e) { setStatus(false); toast("Refresh failed: " + e.message); }
+}
+function setStatus(ok) {
+  const el = $("#status"); el.classList.toggle("ok", ok); el.classList.toggle("bad", !ok);
+  const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  $("#status-text").textContent = ok ? `Risk engine online · updated ${t}` : "Risk engine unreachable";
+}
+function tickClock() {
+  const d = new Date();
+  $("#clock").textContent = d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + " · " +
+    d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+tickClock(); setInterval(tickClock, 15000);
+$("#range").addEventListener("change", e => { state.hours = +e.target.value; refresh(true); });
+$("#live").addEventListener("click", () => {
+  state.live = !state.live;
+  $("#live").classList.toggle("on", state.live); $("#live").setAttribute("aria-pressed", state.live);
+  schedule();
+});
+function schedule() { clearInterval(state.timer); if (state.live) state.timer = setInterval(() => { if (!document.hidden && state.tab !== "investigate") refresh(false); }, 5000); }
+let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(renderCurrent, 150); });
+
+let startTab = "overview";
+try { startTab = localStorage.getItem("riskmon-tab") || "overview"; } catch (e) {}
+if (!["overview", "logs", "registrations", "blocks", "policy"].includes(startTab)) startTab = "overview";
+selectTab(startTab);
+schedule();
+api("/api/me").then(me => {
+  const el = $("#whoami");
+  const how = { "adaptive-mfa": "via adaptive MFA", password: "password sign-in", api: "service account" }[me.via] || me.via;
+  el.replaceChildren(lvlIcon("LOW", 10), h("b", {}, me.user), ` · ${how}`);
+  el.title = `Signed in as ${me.user} (${how})`;
+  const av = $("#avatar"); av.textContent = (me.user.replace(/[^a-z0-9]/gi, "").slice(0, 2) || "?"); av.title = el.title;
+  el.hidden = false;
+}).catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskGate Dashboard sign-in</title>
+<style>
+:root { color-scheme: light; --page: #f4f5f8; --surface: #ffffff; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+        --border: rgba(11,11,11,0.12); --accent: #2a78d6; --err: #b42f2f; --glow: rgba(42,120,214,0.18); }
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --page: #0b0d12; --surface: #161a22; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+          --border: rgba(255,255,255,0.12); --accent: #3987e5; --err: #e66767; --glow: rgba(57,135,229,0.25); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
+       font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+       background: radial-gradient(900px 500px at 15% 0%, var(--glow), transparent 60%), var(--page); }
+.card { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+        padding: 28px 26px; box-shadow: 0 10px 40px rgba(0,0,0,0.12); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 18px; margin-bottom: 4px; }
+.brand svg { color: var(--accent); }
+p.sub { color: var(--ink-2); margin: 0 0 20px; font-size: 14px; }
+label { display: block; font-size: 13px; color: var(--ink-2); margin: 12px 0 4px; }
+input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: transparent;
+        color: var(--ink); font: inherit; }
+input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button { margin-top: 20px; width: 100%; padding: 11px; border: 0; border-radius: 8px; background: var(--accent);
+         color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { filter: brightness(1.08); }
+.err { color: var(--err); font-size: 14px; margin: 0 0 8px; }
+.info { color: var(--ink-2); font-size: 14px; margin: 0 0 8px; }
+.sso { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; padding: 12px; border-radius: 10px;
+       color: #fff; font-weight: 600; text-decoration: none; background: linear-gradient(90deg, #6a4fd8, #2a78d6); }
+.sso:hover { filter: brightness(1.08); }
+.sso:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { color: var(--ink-2); font-size: 13px; margin: 12px 0 0; }
+.foot { margin-top: 16px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+    RiskGate Dashboard
+  </div>
+  <p class="sub">Security dashboard for the adaptive MFA lab. Administrators only.</p>
+  <!--ERROR-->
+  <!--FORM-->
+  <p class="foot">Protected by RiskGate (adaptive risk-based MFA). Administrator accounts are managed in Keycloak (adaptive realm, role risk-admin).</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,113 @@
+# Isolated test environment (Section 3.2.4). LAB USE ONLY.
+# Secrets come from keycloak/.env - create it once with:  python make_env.py
+#
+# Addresses (through the Caddy front door, HTTPS, this computer only):
+#   https://portal.unilab.test      University Portal
+#   https://sso.unilab.test         Keycloak sign-in pages and admin console
+#   https://dashboard.unilab.test   security dashboard
+#   https://mail.unilab.test        test mail inbox (new-device alerts)
+# One-time Windows set-up: .\lab.ps1 hosts (as administrator) and .\lab.ps1 trust.
+services:
+  proxy:
+    image: caddy:2.8.4
+    restart: unless-stopped   # comes back whenever Docker Desktop starts
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    ports:
+      # Only this computer can reach the lab (and so the dashboard).
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:80:80"
+    depends_on:
+      - demo-app
+      - keycloak
+      - risk-engine
+      - mailpit
+
+  # Test mail server and inbox. Catches every e-mail the lab sends; nothing is delivered outside.
+  mailpit:
+    image: axllent/mailpit:v1.20.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"   # inbox web page on this computer only
+
+  risk-engine:
+    restart: unless-stopped
+    build:
+      context: ..
+      dockerfile: Dockerfile.risk-engine
+    environment:
+      RISK_API_KEY: ${RISK_API_KEY:?create keycloak/.env with make_env.py}
+      # Dashboard at https://dashboard.unilab.test. Administrators sign in through
+      # Keycloak's adaptive realm (risk check + one-time code always) and need the risk-admin role.
+      DASHBOARD_OIDC_ISSUER: https://sso.unilab.test/realms/adaptive
+      DASHBOARD_OIDC_INTERNAL: http://keycloak:8080/realms/adaptive
+      DASHBOARD_OIDC_CLIENT_ID: risk-dashboard
+      DASHBOARD_OIDC_SECRET: ${DASHBOARD_OIDC_SECRET:?create keycloak/.env with make_env.py}
+      DASHBOARD_PUBLIC_URL: https://dashboard.unilab.test
+      DASHBOARD_ROLE: risk-admin
+      # Data retention: login history and decisions older than this are deleted (0 = keep all).
+      RETENTION_DAYS: ${RETENTION_DAYS:-90}
+      # "Was this you?" e-mail after a sign-in from a new device (0 = off). Mail goes to the Mailpit inbox.
+      NEW_DEVICE_ALERTS: ${NEW_DEVICE_ALERTS:-1}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      MAIL_FROM: security@unilab.test
+      NOTICE_PUBLIC_URL: https://portal.unilab.test
+      ACCOUNT_URL: https://sso.unilab.test/realms/adaptive/account
+      # Service account for the API only (portal risk card, scripts); no browser sign-in.
+      DASHBOARD_USER: ${DASHBOARD_USER:?create keycloak/.env with make_env.py}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:?create keycloak/.env with make_env.py}
+    volumes:
+      - risk-data:/data
+    ports:
+      # Direct API access for scripts on this computer only.
+      - "127.0.0.1:8090:8090"
+
+  keycloak:
+    restart: unless-stopped
+    build: .
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?create keycloak/.env with make_env.py}
+      # Browsers use https://sso.unilab.test (through Caddy); the portal, the dashboard and
+      # setup_realms.py may still reach Keycloak directly at http://keycloak:8080 / localhost:8080.
+      KC_HOSTNAME: https://sso.unilab.test
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      # Behind Caddy: take the client address and https from the X-Forwarded-* headers.
+      KC_PROXY_HEADERS: xforwarded
+      RISK_ENGINE_URL: http://risk-engine:8090
+      RISK_API_KEY: ${RISK_API_KEY:?create keycloak/.env with make_env.py}
+    ports:
+      # Direct access for setup_realms.py and lab.ps1 on this computer only.
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - risk-engine
+
+  demo-app:
+    restart: unless-stopped
+    build: ./demo-app
+    environment:
+      KEYCLOAK_PUBLIC_URL: https://sso.unilab.test
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+      APP_PUBLIC_URL: https://portal.unilab.test
+      CLIENT_SECRET: ${DEMO_CLIENT_SECRET:?create keycloak/.env with make_env.py}
+      # STUDY_MODE=1 for user-study sessions: neutral "System A / System B" labels,
+      # no risk card and no dashboard link (participants are blind to the condition).
+      STUDY_MODE: ${STUDY_MODE:-0}
+      # Sign out after this many minutes away from the portal (tab hidden, other app in front, browser closed); 0 = off.
+      AWAY_TIMEOUT_MIN: ${AWAY_TIMEOUT_MIN:-10}
+      RISK_ENGINE_URL: http://risk-engine:8090
+      RISK_DASHBOARD_AUTH: ${DASHBOARD_USER}:${DASHBOARD_PASSWORD}
+      DASHBOARD_PUBLIC_URL: https://dashboard.unilab.test
+    volumes:
+      - app-logs:/logs
+    depends_on:
+      - keycloak
+      - risk-engine
+
+volumes:
+  risk-data:
+  app-logs:
+  caddy-data:

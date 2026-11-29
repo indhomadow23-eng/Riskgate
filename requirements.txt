@@ -1,0 +1,7 @@
+# The risk engine, the simulation and the live tests use only the Python standard library.
+# These packages are needed for the analysis scripts and the thesis diagrams:
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+# The demo portal (keycloak/demo-app) runs in Docker and installs Flask there.

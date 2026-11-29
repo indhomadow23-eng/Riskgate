@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY risk_engine/ risk_engine/
+COPY simulation/ simulation/
+RUN python -m simulation.world && useradd -r riskengine && mkdir /data && chown riskengine /data
+USER riskengine
+EXPOSE 8090
+CMD ["python", "-m", "risk_engine.server", "--geo", "risk_engine/geo_table.csv", \
+     "--geo-local", "risk_engine/geo_local.csv", \
+     "--config", "risk_engine/config.json", "--db", "/data/risk.db", \
+     "--decision-log", "/data/decisions.jsonl", "--port", "8090"]

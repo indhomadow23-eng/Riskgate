@@ -1,0 +1,112 @@
+{
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "approve_p": 0.03,
+  "configs": {
+    "static": {
+      "weights": {
+        "ip_reputation": 0.25,
+        "geolocation": 0.25,
+        "device": 0.25,
+        "time_of_access": 0.1,
+        "failed_logins": 0.15
+      },
+      "low_threshold": 0.2,
+      "high_threshold": 0.65,
+      "ip_category_scores": {
+        "residential": 0.0,
+        "mobile": 0.0,
+        "corporate": 0.0,
+        "hosting": 0.6,
+        "tor": 0.9,
+        "malicious": 1.0,
+        "unknown": 0.3
+      },
+      "geo_new_city": 0.4,
+      "geo_new_country": 0.8,
+      "geo_impossible_travel": 1.0,
+      "impossible_travel_kmh": 900.0,
+      "impossible_travel_min_km": 500.0,
+      "device_known": 0.0,
+      "device_partial": 1.0,
+      "device_new": 1.0,
+      "hour_tolerance": 1,
+      "min_history_for_time": 5,
+      "failure_window_s": 900,
+      "account_failures_for_max": 3,
+      "ip_accounts_for_max": 5,
+      "min_history": 3
+    },
+    "adaptive": {
+      "weights": {
+        "ip_reputation": 0.25,
+        "geolocation": 0.25,
+        "device": 0.25,
+        "time_of_access": 0.1,
+        "failed_logins": 0.15
+      },
+      "low_threshold": 0.2,
+      "high_threshold": 0.65,
+      "ip_category_scores": {
+        "residential": 0.0,
+        "mobile": 0.0,
+        "corporate": 0.0,
+        "hosting": 0.6,
+        "tor": 0.9,
+        "malicious": 1.0,
+        "unknown": 0.3
+      },
+      "geo_new_city": 0.4,
+      "geo_new_country": 0.8,
+      "geo_impossible_travel": 1.0,
+      "impossible_travel_kmh": 900.0,
+      "impossible_travel_min_km": 500.0,
+      "device_known": 0.0,
+      "device_partial": 1.0,
+      "device_new": 1.0,
+      "hour_tolerance": 1,
+      "min_history_for_time": 5,
+      "failure_window_s": 900,
+      "account_failures_for_max": 3,
+      "ip_accounts_for_max": 5,
+      "min_history": 3
+    },
+    "adaptive_lenient": {
+      "weights": {
+        "ip_reputation": 0.25,
+        "geolocation": 0.25,
+        "device": 0.25,
+        "time_of_access": 0.1,
+        "failed_logins": 0.15
+      },
+      "low_threshold": 0.2,
+      "high_threshold": 0.65,
+      "ip_category_scores": {
+        "residential": 0.0,
+        "mobile": 0.0,
+        "corporate": 0.0,
+        "hosting": 0.6,
+        "tor": 0.9,
+        "malicious": 1.0,
+        "unknown": 0.3
+      },
+      "geo_new_city": 0.4,
+      "geo_new_country": 0.8,
+      "geo_impossible_travel": 1.0,
+      "impossible_travel_kmh": 900.0,
+      "impossible_travel_min_km": 500.0,
+      "device_known": 0.0,
+      "device_partial": 0.5,
+      "device_new": 1.0,
+      "hour_tolerance": 1,
+      "min_history_for_time": 5,
+      "failure_window_s": 900,
+      "account_failures_for_max": 3,
+      "ip_accounts_for_max": 5,
+      "min_history": 3
+    }
+  }
+}

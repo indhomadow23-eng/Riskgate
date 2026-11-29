@@ -1,0 +1,16 @@
+{
+  "weights": {
+    "ip_reputation": 15,
+    "geolocation": 25,
+    "device": 25,
+    "time_of_access": 10,
+    "failed_logins": 25
+  },
+  "low_threshold": 30,
+  "high_threshold": 60,
+  "block_score": 85,
+  "block_ip_categories": ["malicious", "tor"],
+  "block_impossible_travel": true,
+  "ip_unfamiliar": 1.0,
+  "device_partial": 1.0
+}

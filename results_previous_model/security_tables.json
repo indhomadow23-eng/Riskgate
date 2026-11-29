@@ -1,0 +1,600 @@
+{
+  "far": {
+    "credential_stuffing": {
+      "static": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      },
+      "adaptive": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      }
+    },
+    "password_spraying": {
+      "static": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      },
+      "adaptive": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      }
+    },
+    "stolen_credentials": {
+      "static": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      },
+      "adaptive": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 4,
+        "n": 600,
+        "rate": 0.006666666666666667,
+        "ci": [
+          0.002595501233496545,
+          0.017014710531747305
+        ]
+      }
+    },
+    "impossible_travel": {
+      "static": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      },
+      "adaptive": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      }
+    },
+    "mfa_fatigue": {
+      "static": {
+        "granted": 12,
+        "n": 60,
+        "rate": 0.2,
+        "ci": [
+          0.1182850527328094,
+          0.31781805908772687
+        ]
+      },
+      "adaptive": {
+        "granted": 6,
+        "n": 60,
+        "rate": 0.1,
+        "ci": [
+          0.04664283420129568,
+          0.2014946482260861
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 7,
+        "n": 60,
+        "rate": 0.11666666666666667,
+        "ci": [
+          0.057677206086183624,
+          0.22178788124005724
+        ]
+      }
+    },
+    "__core__": {
+      "static": {
+        "granted": 12,
+        "n": 2460,
+        "rate": 0.004878048780487805,
+        "ci": [
+          0.0027926765372451026,
+          0.008507343916967634
+        ]
+      },
+      "adaptive": {
+        "granted": 6,
+        "n": 2460,
+        "rate": 0.0024390243902439024,
+        "ci": [
+          0.0011182913281848404,
+          0.005311285877033873
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 11,
+        "n": 2460,
+        "rate": 0.004471544715447155,
+        "ci": [
+          0.0024986953340304318,
+          0.007989584578683302
+        ]
+      }
+    },
+    "context_mimicking": {
+      "static": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      },
+      "adaptive": {
+        "granted": 0,
+        "n": 600,
+        "rate": 0.0,
+        "ci": [
+          4.336808689942018e-19,
+          0.006361701113422819
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 591,
+        "n": 600,
+        "rate": 0.985,
+        "ci": [
+          0.9717403928489629,
+          0.992088757071017
+        ]
+      }
+    }
+  },
+  "detection": {
+    "adaptive": {
+      "credential_stuffing": {
+        "n": 137,
+        "allow": 0,
+        "step_up": 80,
+        "deny": 57,
+        "rate": 1.0
+      },
+      "password_spraying": {
+        "n": 24,
+        "allow": 0,
+        "step_up": 0,
+        "deny": 24,
+        "rate": 1.0
+      },
+      "stolen_credentials": {
+        "n": 600,
+        "allow": 0,
+        "step_up": 427,
+        "deny": 173,
+        "rate": 1.0
+      },
+      "impossible_travel": {
+        "n": 600,
+        "allow": 0,
+        "step_up": 596,
+        "deny": 4,
+        "rate": 1.0
+      },
+      "mfa_fatigue": {
+        "n": 567,
+        "allow": 0,
+        "step_up": 197,
+        "deny": 370,
+        "rate": 1.0
+      },
+      "context_mimicking": {
+        "n": 600,
+        "allow": 0,
+        "step_up": 600,
+        "deny": 0,
+        "rate": 1.0
+      }
+    },
+    "adaptive_lenient": {
+      "credential_stuffing": {
+        "n": 137,
+        "allow": 0,
+        "step_up": 89,
+        "deny": 48,
+        "rate": 1.0
+      },
+      "password_spraying": {
+        "n": 24,
+        "allow": 0,
+        "step_up": 2,
+        "deny": 22,
+        "rate": 1.0
+      },
+      "stolen_credentials": {
+        "n": 600,
+        "allow": 4,
+        "step_up": 461,
+        "deny": 135,
+        "rate": 0.9933333333333333
+      },
+      "impossible_travel": {
+        "n": 600,
+        "allow": 0,
+        "step_up": 600,
+        "deny": 0,
+        "rate": 1.0
+      },
+      "mfa_fatigue": {
+        "n": 565,
+        "allow": 0,
+        "step_up": 261,
+        "deny": 304,
+        "rate": 1.0
+      },
+      "context_mimicking": {
+        "n": 600,
+        "allow": 591,
+        "step_up": 9,
+        "deny": 0,
+        "rate": 0.015
+      }
+    }
+  },
+  "legit": {
+    "usual": {
+      "static": {
+        "n": 2400,
+        "challenged": 2400,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 2400,
+        "challenged": 17,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 2400,
+        "challenged": 17,
+        "denied": 0
+      }
+    },
+    "cleared_cookies": {
+      "static": {
+        "n": 120,
+        "challenged": 120,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 120,
+        "challenged": 120,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 120,
+        "challenged": 7,
+        "denied": 0
+      }
+    },
+    "new_device": {
+      "static": {
+        "n": 120,
+        "challenged": 120,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 120,
+        "challenged": 120,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 120,
+        "challenged": 86,
+        "denied": 0
+      }
+    },
+    "domestic_travel": {
+      "static": {
+        "n": 120,
+        "challenged": 120,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 120,
+        "challenged": 6,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 120,
+        "challenged": 6,
+        "denied": 0
+      }
+    },
+    "international_travel": {
+      "static": {
+        "n": 120,
+        "challenged": 120,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 120,
+        "challenged": 111,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 120,
+        "challenged": 113,
+        "denied": 0
+      }
+    },
+    "vpn": {
+      "static": {
+        "n": 120,
+        "challenged": 120,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 120,
+        "challenged": 115,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 120,
+        "challenged": 115,
+        "denied": 0
+      }
+    },
+    "__all__": {
+      "static": {
+        "n": 3000,
+        "challenged": 3000,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 3000,
+        "challenged": 489,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 3000,
+        "challenged": 344,
+        "denied": 0
+      }
+    }
+  },
+  "mcnemar": {
+    "adaptive|Core attack units": {
+      "a_only": 6,
+      "b_only": 0,
+      "p_value": 0.03125
+    },
+    "adaptive|Context-mimicking attacks": {
+      "a_only": 0,
+      "b_only": 0,
+      "p_value": 1.0
+    },
+    "adaptive|Legitimate logins": {
+      "a_only": 2511,
+      "b_only": 0,
+      "p_value": 0.0
+    },
+    "adaptive_lenient|Core attack units": {
+      "a_only": 5,
+      "b_only": 4,
+      "p_value": 1.0
+    },
+    "adaptive_lenient|Context-mimicking attacks": {
+      "a_only": 0,
+      "b_only": 591,
+      "p_value": 2.4677579418653533e-178
+    },
+    "adaptive_lenient|Legitimate logins": {
+      "a_only": 2656,
+      "b_only": 0,
+      "p_value": 0.0
+    }
+  },
+  "fatigue": {
+    "static": {
+      "episodes": 60,
+      "mean_prompts": 9.0,
+      "median": 10.0,
+      "max": 10,
+      "compromised": 12
+    },
+    "adaptive": {
+      "episodes": 60,
+      "mean_prompts": 3.283333333333333,
+      "median": 1.0,
+      "max": 10,
+      "compromised": 6
+    },
+    "adaptive_lenient": {
+      "episodes": 60,
+      "mean_prompts": 4.35,
+      "median": 2.0,
+      "max": 10,
+      "compromised": 7
+    }
+  },
+  "sweep": [
+    {
+      "t_low": 0.05,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.277
+    },
+    {
+      "t_low": 0.075,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.225
+    },
+    {
+      "t_low": 0.1,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.225
+    },
+    {
+      "t_low": 0.125,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.169
+    },
+    {
+      "t_low": 0.15,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.169
+    },
+    {
+      "t_low": 0.175,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.163
+    },
+    {
+      "t_low": 0.2,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.163
+    },
+    {
+      "t_low": 0.225,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.13066666666666665
+    },
+    {
+      "t_low": 0.25,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.13066666666666665
+    },
+    {
+      "t_low": 0.275,
+      "attack_allowed": 0.011021307861866276,
+      "legit_challenged": 0.05266666666666667
+    },
+    {
+      "t_low": 0.3,
+      "attack_allowed": 0.011021307861866276,
+      "legit_challenged": 0.05266666666666667
+    },
+    {
+      "t_low": 0.325,
+      "attack_allowed": 0.011021307861866276,
+      "legit_challenged": 0.043666666666666666
+    },
+    {
+      "t_low": 0.35,
+      "attack_allowed": 0.011021307861866276,
+      "legit_challenged": 0.043666666666666666
+    },
+    {
+      "t_low": 0.375,
+      "attack_allowed": 0.016164584864070537,
+      "legit_challenged": 0.008333333333333333
+    },
+    {
+      "t_low": 0.4,
+      "attack_allowed": 0.016164584864070537,
+      "legit_challenged": 0.008333333333333333
+    },
+    {
+      "t_low": 0.425,
+      "attack_allowed": 0.022777369581190303,
+      "legit_challenged": 0.0026666666666666666
+    },
+    {
+      "t_low": 0.45,
+      "attack_allowed": 0.022777369581190303,
+      "legit_challenged": 0.0026666666666666666
+    },
+    {
+      "t_low": 0.475,
+      "attack_allowed": 0.15797207935341662,
+      "legit_challenged": 0.001
+    },
+    {
+      "t_low": 0.5,
+      "attack_allowed": 0.16385011021307863,
+      "legit_challenged": 0.001
+    },
+    {
+      "t_low": 0.525,
+      "attack_allowed": 0.5598824393828068,
+      "legit_challenged": 0.0003333333333333333
+    },
+    {
+      "t_low": 0.55,
+      "attack_allowed": 0.5598824393828068,
+      "legit_challenged": 0.0003333333333333333
+    },
+    {
+      "t_low": 0.575,
+      "attack_allowed": 0.6789125642909625,
+      "legit_challenged": 0.0003333333333333333
+    },
+    {
+      "t_low": 0.6,
+      "attack_allowed": 0.6803820720058781,
+      "legit_challenged": 0.0003333333333333333
+    },
+    {
+      "t_low": 0.625,
+      "attack_allowed": 0.8104335047759,
+      "legit_challenged": 0.0
+    },
+    {
+      "t_low": 0.65,
+      "attack_allowed": 0.8104335047759,
+      "legit_challenged": 0.0
+    }
+  ]
+}

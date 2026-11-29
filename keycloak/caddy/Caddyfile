@@ -1,0 +1,25 @@
+# Front door of the lab: named HTTPS addresses instead of localhost:port.
+# Caddy creates its own small certificate authority ("local_certs"); trust its root
+# certificate once with:  .\lab.ps1 trust   (see docs/LAB_GUIDE.md)
+{
+	local_certs
+}
+
+portal.unilab.test {
+	# "Was this you?" links from new-device e-mails are answered by the risk engine.
+	reverse_proxy /security/* risk-engine:8090
+	reverse_proxy demo-app:5000
+}
+
+sso.unilab.test {
+	reverse_proxy keycloak:8080
+}
+
+dashboard.unilab.test {
+	reverse_proxy risk-engine:8090
+}
+
+# Test mail inbox: every e-mail the lab sends (new-device alerts) lands here, nothing leaves the PC.
+mail.unilab.test {
+	reverse_proxy mailpit:8025
+}

@@ -1,0 +1,782 @@
+{
+  "far": {
+    "credential_stuffing": {
+      "static": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      },
+      "adaptive": {
+        "granted": 2,
+        "n": 2000,
+        "rate": 0.001,
+        "ci": [
+          0.00027427891518738375,
+          0.0036389343016275475
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 3,
+        "n": 2000,
+        "rate": 0.0015,
+        "ci": [
+          0.0005102635796742398,
+          0.004401032589829253
+        ]
+      },
+      "adaptive_newdevice": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      }
+    },
+    "password_spraying": {
+      "static": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      },
+      "adaptive": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      },
+      "adaptive_newdevice": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      }
+    },
+    "stolen_credentials": {
+      "static": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      },
+      "adaptive": {
+        "granted": 3,
+        "n": 2000,
+        "rate": 0.0015,
+        "ci": [
+          0.0005102635796742398,
+          0.004401032589829253
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 25,
+        "n": 2000,
+        "rate": 0.0125,
+        "ci": [
+          0.00848108136290057,
+          0.01838803976575129
+        ]
+      },
+      "adaptive_newdevice": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      }
+    },
+    "impossible_travel": {
+      "static": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      },
+      "adaptive": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      },
+      "adaptive_newdevice": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      }
+    },
+    "mfa_fatigue": {
+      "static": {
+        "granted": 56,
+        "n": 200,
+        "rate": 0.28,
+        "ci": [
+          0.2223688973234035,
+          0.3459230464109402
+        ]
+      },
+      "adaptive": {
+        "granted": 3,
+        "n": 200,
+        "rate": 0.015,
+        "ci": [
+          0.005114237753504752,
+          0.043165729115389295
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 7,
+        "n": 200,
+        "rate": 0.035,
+        "ci": [
+          0.01705554191525804,
+          0.07047061188687749
+        ]
+      },
+      "adaptive_newdevice": {
+        "granted": 1,
+        "n": 200,
+        "rate": 0.005,
+        "ci": [
+          0.0008831687058453754,
+          0.02777370469642793
+        ]
+      }
+    },
+    "__core__": {
+      "static": {
+        "granted": 56,
+        "n": 8200,
+        "rate": 0.006829268292682927,
+        "ci": [
+          0.005263170156818788,
+          0.00885722203529124
+        ]
+      },
+      "adaptive": {
+        "granted": 8,
+        "n": 8200,
+        "rate": 0.000975609756097561,
+        "ci": [
+          0.0004944457751870156,
+          0.001924111309410966
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 35,
+        "n": 8200,
+        "rate": 0.00426829268292683,
+        "ci": [
+          0.0030707394581563257,
+          0.005930099874417183
+        ]
+      },
+      "adaptive_newdevice": {
+        "granted": 1,
+        "n": 8200,
+        "rate": 0.00012195121951219512,
+        "ci": [
+          2.1527708884083404e-05,
+          0.0006905117558683914
+        ]
+      }
+    },
+    "context_mimicking": {
+      "static": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      },
+      "adaptive": {
+        "granted": 1964,
+        "n": 2000,
+        "rate": 0.982,
+        "ci": [
+          0.9751819578030626,
+          0.9869700085887113
+        ]
+      },
+      "adaptive_lenient": {
+        "granted": 1979,
+        "n": 2000,
+        "rate": 0.9895,
+        "ci": [
+          0.9840010980403274,
+          0.993122112641775
+        ]
+      },
+      "adaptive_newdevice": {
+        "granted": 0,
+        "n": 2000,
+        "rate": 0.0,
+        "ci": [
+          1.0842021724855044e-19,
+          0.001917047311437806
+        ]
+      }
+    }
+  },
+  "detection": {
+    "adaptive": {
+      "credential_stuffing": {
+        "n": 419,
+        "allow": 2,
+        "step_up": 13,
+        "strong_mfa": 192,
+        "deny": 212,
+        "rate": 0.9952267303102625
+      },
+      "password_spraying": {
+        "n": 80,
+        "allow": 0,
+        "step_up": 0,
+        "strong_mfa": 9,
+        "deny": 71,
+        "rate": 1.0
+      },
+      "stolen_credentials": {
+        "n": 2000,
+        "allow": 3,
+        "step_up": 121,
+        "strong_mfa": 1232,
+        "deny": 644,
+        "rate": 0.9985
+      },
+      "impossible_travel": {
+        "n": 2000,
+        "allow": 0,
+        "step_up": 20,
+        "strong_mfa": 0,
+        "deny": 1980,
+        "rate": 1.0
+      },
+      "mfa_fatigue": {
+        "n": 1974,
+        "allow": 2,
+        "step_up": 27,
+        "strong_mfa": 453,
+        "deny": 1492,
+        "rate": 0.9989868287740629
+      },
+      "context_mimicking": {
+        "n": 2000,
+        "allow": 1964,
+        "step_up": 36,
+        "strong_mfa": 0,
+        "deny": 0,
+        "rate": 0.018
+      }
+    },
+    "adaptive_lenient": {
+      "credential_stuffing": {
+        "n": 419,
+        "allow": 3,
+        "step_up": 108,
+        "strong_mfa": 137,
+        "deny": 171,
+        "rate": 0.9928400954653938
+      },
+      "password_spraying": {
+        "n": 80,
+        "allow": 0,
+        "step_up": 0,
+        "strong_mfa": 23,
+        "deny": 57,
+        "rate": 1.0
+      },
+      "stolen_credentials": {
+        "n": 2000,
+        "allow": 25,
+        "step_up": 617,
+        "strong_mfa": 870,
+        "deny": 488,
+        "rate": 0.9875
+      },
+      "impossible_travel": {
+        "n": 2000,
+        "allow": 0,
+        "step_up": 1578,
+        "strong_mfa": 0,
+        "deny": 422,
+        "rate": 1.0
+      },
+      "mfa_fatigue": {
+        "n": 1939,
+        "allow": 2,
+        "step_up": 101,
+        "strong_mfa": 628,
+        "deny": 1208,
+        "rate": 0.998968540484786
+      },
+      "context_mimicking": {
+        "n": 2000,
+        "allow": 1979,
+        "step_up": 21,
+        "strong_mfa": 0,
+        "deny": 0,
+        "rate": 0.0105
+      }
+    },
+    "adaptive_newdevice": {
+      "credential_stuffing": {
+        "n": 419,
+        "allow": 0,
+        "step_up": 15,
+        "strong_mfa": 195,
+        "deny": 209,
+        "rate": 1.0
+      },
+      "password_spraying": {
+        "n": 80,
+        "allow": 0,
+        "step_up": 0,
+        "strong_mfa": 9,
+        "deny": 71,
+        "rate": 1.0
+      },
+      "stolen_credentials": {
+        "n": 2000,
+        "allow": 0,
+        "step_up": 125,
+        "strong_mfa": 1276,
+        "deny": 599,
+        "rate": 1.0
+      },
+      "impossible_travel": {
+        "n": 2000,
+        "allow": 0,
+        "step_up": 20,
+        "strong_mfa": 0,
+        "deny": 1980,
+        "rate": 1.0
+      },
+      "mfa_fatigue": {
+        "n": 1992,
+        "allow": 0,
+        "step_up": 47,
+        "strong_mfa": 470,
+        "deny": 1475,
+        "rate": 1.0
+      },
+      "context_mimicking": {
+        "n": 2000,
+        "allow": 0,
+        "step_up": 2000,
+        "strong_mfa": 0,
+        "deny": 0,
+        "rate": 1.0
+      }
+    }
+  },
+  "legit": {
+    "usual": {
+      "static": {
+        "n": 8000,
+        "challenged": 8000,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 8000,
+        "challenged": 13,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 8000,
+        "challenged": 14,
+        "denied": 0
+      },
+      "adaptive_newdevice": {
+        "n": 8000,
+        "challenged": 13,
+        "denied": 0
+      }
+    },
+    "cleared_cookies": {
+      "static": {
+        "n": 400,
+        "challenged": 400,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 400,
+        "challenged": 55,
+        "denied": 1
+      },
+      "adaptive_lenient": {
+        "n": 400,
+        "challenged": 7,
+        "denied": 0
+      },
+      "adaptive_newdevice": {
+        "n": 400,
+        "challenged": 400,
+        "denied": 1
+      }
+    },
+    "new_device": {
+      "static": {
+        "n": 400,
+        "challenged": 400,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 400,
+        "challenged": 38,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 400,
+        "challenged": 30,
+        "denied": 0
+      },
+      "adaptive_newdevice": {
+        "n": 400,
+        "challenged": 400,
+        "denied": 0
+      }
+    },
+    "domestic_travel": {
+      "static": {
+        "n": 400,
+        "challenged": 400,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 400,
+        "challenged": 30,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 400,
+        "challenged": 30,
+        "denied": 0
+      },
+      "adaptive_newdevice": {
+        "n": 400,
+        "challenged": 29,
+        "denied": 0
+      }
+    },
+    "international_travel": {
+      "static": {
+        "n": 400,
+        "challenged": 400,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 400,
+        "challenged": 376,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 400,
+        "challenged": 376,
+        "denied": 0
+      },
+      "adaptive_newdevice": {
+        "n": 400,
+        "challenged": 373,
+        "denied": 0
+      }
+    },
+    "vpn": {
+      "static": {
+        "n": 400,
+        "challenged": 400,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 400,
+        "challenged": 381,
+        "denied": 0
+      },
+      "adaptive_lenient": {
+        "n": 400,
+        "challenged": 381,
+        "denied": 0
+      },
+      "adaptive_newdevice": {
+        "n": 400,
+        "challenged": 381,
+        "denied": 0
+      }
+    },
+    "__all__": {
+      "static": {
+        "n": 10000,
+        "challenged": 10000,
+        "denied": 0
+      },
+      "adaptive": {
+        "n": 10000,
+        "challenged": 893,
+        "denied": 1
+      },
+      "adaptive_lenient": {
+        "n": 10000,
+        "challenged": 838,
+        "denied": 0
+      },
+      "adaptive_newdevice": {
+        "n": 10000,
+        "challenged": 1596,
+        "denied": 1
+      }
+    }
+  },
+  "mcnemar": {
+    "adaptive|Core attack units": {
+      "a_only": 55,
+      "b_only": 7,
+      "p_value": 2.4300843108615577e-10
+    },
+    "adaptive|Context-mimicking attacks": {
+      "a_only": 0,
+      "b_only": 1964,
+      "p_value": 0.0
+    },
+    "adaptive|Legitimate logins": {
+      "a_only": 9107,
+      "b_only": 0,
+      "p_value": 0.0
+    },
+    "adaptive_lenient|Core attack units": {
+      "a_only": 51,
+      "b_only": 30,
+      "p_value": 0.02565435797169624
+    },
+    "adaptive_lenient|Context-mimicking attacks": {
+      "a_only": 0,
+      "b_only": 1979,
+      "p_value": 0.0
+    },
+    "adaptive_lenient|Legitimate logins": {
+      "a_only": 9162,
+      "b_only": 0,
+      "p_value": 0.0
+    },
+    "adaptive_newdevice|Core attack units": {
+      "a_only": 55,
+      "b_only": 0,
+      "p_value": 5.551115123125783e-17
+    },
+    "adaptive_newdevice|Context-mimicking attacks": {
+      "a_only": 0,
+      "b_only": 0,
+      "p_value": 1.0
+    },
+    "adaptive_newdevice|Legitimate logins": {
+      "a_only": 8404,
+      "b_only": 0,
+      "p_value": 0.0
+    }
+  },
+  "fatigue": {
+    "static": {
+      "episodes": 200,
+      "mean_prompts": 8.565,
+      "median": 10.0,
+      "max": 10,
+      "compromised": 56
+    },
+    "adaptive": {
+      "episodes": 200,
+      "mean_prompts": 0.135,
+      "median": 0.0,
+      "max": 10,
+      "compromised": 3
+    },
+    "adaptive_lenient": {
+      "episodes": 200,
+      "mean_prompts": 0.505,
+      "median": 0.0,
+      "max": 10,
+      "compromised": 7
+    },
+    "adaptive_newdevice": {
+      "episodes": 200,
+      "mean_prompts": 0.235,
+      "median": 0.0,
+      "max": 10,
+      "compromised": 1
+    }
+  },
+  "sweep": [
+    {
+      "t_low": 5.0,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.2846
+    },
+    {
+      "t_low": 7.5,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.2846
+    },
+    {
+      "t_low": 10.0,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.237
+    },
+    {
+      "t_low": 12.5,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.2074
+    },
+    {
+      "t_low": 15.0,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.2074
+    },
+    {
+      "t_low": 17.5,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.1908
+    },
+    {
+      "t_low": 20.0,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.1885
+    },
+    {
+      "t_low": 22.5,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.1885
+    },
+    {
+      "t_low": 25.0,
+      "attack_allowed": 0.0,
+      "legit_challenged": 0.1876
+    },
+    {
+      "t_low": 27.5,
+      "attack_allowed": 0.0011113580795732384,
+      "legit_challenged": 0.0893
+    },
+    {
+      "t_low": 30.0,
+      "attack_allowed": 0.0011113580795732384,
+      "legit_challenged": 0.0893
+    },
+    {
+      "t_low": 32.5,
+      "attack_allowed": 0.0011113580795732384,
+      "legit_challenged": 0.0893
+    },
+    {
+      "t_low": 35.0,
+      "attack_allowed": 0.003778617470549011,
+      "legit_challenged": 0.0834
+    },
+    {
+      "t_low": 37.5,
+      "attack_allowed": 0.004889975550122249,
+      "legit_challenged": 0.0232
+    },
+    {
+      "t_low": 40.0,
+      "attack_allowed": 0.004889975550122249,
+      "legit_challenged": 0.0232
+    },
+    {
+      "t_low": 42.5,
+      "attack_allowed": 0.018893087352745055,
+      "legit_challenged": 0.0129
+    },
+    {
+      "t_low": 45.0,
+      "attack_allowed": 0.02022671704823294,
+      "legit_challenged": 0.0103
+    },
+    {
+      "t_low": 47.5,
+      "attack_allowed": 0.02022671704823294,
+      "legit_challenged": 0.0035
+    },
+    {
+      "t_low": 50.0,
+      "attack_allowed": 0.02022671704823294,
+      "legit_challenged": 0.0027
+    },
+    {
+      "t_low": 52.5,
+      "attack_allowed": 0.03378528561902645,
+      "legit_challenged": 0.0004
+    },
+    {
+      "t_low": 55.0,
+      "attack_allowed": 0.03378528561902645,
+      "legit_challenged": 0.0001
+    },
+    {
+      "t_low": 57.5,
+      "attack_allowed": 0.034007557234941095,
+      "legit_challenged": 0.0001
+    },
+    {
+      "t_low": 60.0,
+      "attack_allowed": 0.03534118693042899,
+      "legit_challenged": 0.0001
+    },
+    {
+      "t_low": 62.5,
+      "attack_allowed": 0.25005556790397865,
+      "legit_challenged": 0.0
+    },
+    {
+      "t_low": 65.0,
+      "attack_allowed": 0.25005556790397865,
+      "legit_challenged": 0.0
+    }
+  ]
+}

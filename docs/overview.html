@@ -1,0 +1,247 @@
+<title>Adaptive MFA for SSO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one reading column (~860px) of numbered briefing sections, the risk-score scale as the recurring visual motif. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef1f5; --ink: #111826; --ink-2: #485266; --muted: #7b8496;
+  --line: #dde2ea; --accent: #2457c5; --accent-soft: #e6edfb;
+  --low: #0b8f3a; --med: #c98a00; --high: #c25a0a; --crit: #8b1030; --low-bg: #e4f4ea; --med-bg: #fbf1d9; --high-bg: #fcebdc; --crit-bg: #f5dde3;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --surface: #151b25; --surface-2: #1c2431; --ink: #e9edf3; --ink-2: #b4bccb; --muted: #8590a3;
+    --line: #2a3342; --accent: #6f9cf5; --accent-soft: #1b2a47;
+    --low: #34c06a; --med: #e7ad2b; --high: #f0954a; --crit: #e0407a; --low-bg: #12301f; --med-bg: #33290f; --high-bg: #3a2412; --crit-bg: #3a1424;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --surface: #151b25; --surface-2: #1c2431; --ink: #e9edf3; --ink-2: #b4bccb; --muted: #8590a3;
+  --line: #2a3342; --accent: #6f9cf5; --accent-soft: #1b2a47;
+  --low: #34c06a; --med: #e7ad2b; --high: #f0954a; --crit: #e0407a; --low-bg: #12301f; --med-bg: #33290f; --high-bg: #3a2412; --crit-bg: #3a1424;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font-body); margin: 0; }
+.page { max-width: 880px; margin: 0 auto; padding-block: 40px 64px;
+        padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 4.4vw, 40px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 22px; font-weight: 650; display: flex; align-items: baseline; gap: 10px; }
+h2 .n { font-family: var(--font-mono); font-size: 13px; color: var(--accent); font-weight: 500; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--ink-2); }
+header { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+section { display: grid; gap: 16px; padding-block: 32px; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: 0; }
+.muted { color: var(--muted); } .ink2 { color: var(--ink-2); }
+code, .mono { font-family: var(--font-mono); font-size: 0.88em; }
+code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; }
+
+/* answer box */
+.answer { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; }
+
+/* score scale */
+.scale { display: grid; grid-template-columns: 30fr 30fr 25fr 15fr; gap: 3px; }
+.band { border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; min-width: 0; }
+.band b { font-size: 14px; } .band span { font-size: 13px; color: var(--ink-2); }
+.band.low { background: var(--low-bg); } .band.med { background: var(--med-bg); } .band.high { background: var(--high-bg); } .band.crit { background: var(--crit-bg); }
+.band .lvl { font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+.band.low .lvl { color: var(--low); } .band.med .lvl { color: var(--med); } .band.high .lvl { color: var(--high); } .band.crit .lvl { color: var(--crit); }
+
+/* diagram */
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.diagram svg { display: block; min-width: 720px; width: 100%; height: auto; }
+.diagram .box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
+.diagram .box.key { fill: var(--accent-soft); stroke: var(--accent); }
+.diagram .t { fill: var(--ink); font: 600 14px var(--font-body); }
+.diagram .s { fill: var(--ink-2); font: 400 12px var(--font-body); }
+.diagram .m { fill: var(--muted); font: 500 11px var(--font-mono); }
+.diagram .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.diagram #ah path { fill: var(--muted); }
+
+/* factor bars */
+.factors { display: grid; gap: 8px; }
+.factor { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) 54px; gap: 12px; align-items: center; font-size: 15px; }
+.factor .track { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+.factor .fill { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+.factor .pts { font-family: var(--font-mono); font-size: 13px; text-align: right; color: var(--ink-2); }
+
+/* tables */
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--surface-2); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill { display: inline-block; font-family: var(--font-mono); font-size: 11.5px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.low { background: var(--low-bg); color: var(--low); } .pill.med { background: var(--med-bg); color: var(--med); }
+.pill.high { background: var(--high-bg); color: var(--high); } .pill.done { background: var(--low-bg); color: var(--low); }
+.pill.wait { background: var(--med-bg); color: var(--med); }
+.better { color: var(--low); font-weight: 600; } .worse { color: var(--crit); font-weight: 600; }
+
+/* result tiles */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; min-width: 0; }
+.tile .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile .v small { font-size: 15px; font-weight: 500; color: var(--muted); }
+.tile .l { font-size: 14px; color: var(--ink-2); }
+.tile.warn { border-color: color-mix(in srgb, var(--crit) 45%, var(--line)); }
+
+/* demo steps */
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; }
+ol.steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 13px var(--font-mono); background: var(--accent-soft); color: var(--accent); }
+.note { font-size: 14px; color: var(--muted); }
+
+@media (max-width: 620px) {
+  .tiles { grid-template-columns: 1fr; }
+  .scale { grid-template-columns: 1fr; }
+  .factor { grid-template-columns: minmax(0, 1fr) 54px; }
+  .factor .track { grid-column: 1 / -1; grid-row: 2; }
+}
+</style>
+
+<div class="page">
+<header>
+  <div class="eyebrow">Thesis project overview · prototype + evaluation</div>
+  <h1>RiskGate: Adaptive Risk-Based MFA for Single Sign-On</h1>
+  <p class="lede">Static MFA asks every user for a second factor at every sign-in. This project builds and evaluates an
+  alternative: a risk engine scores each sign-in from 0 to 100 and asks for more only when the sign-in looks unusual.</p>
+</header>
+
+<section aria-labelledby="q">
+  <h2 id="q"><span class="n">1</span>The question</h2>
+  <p>Can adaptive, risk-based MFA give Single Sign-On security comparable to static MFA while being easier for legitimate users?</p>
+  <div class="answer">
+    <b>Short answer from the security evaluation</b>
+    <span class="ink2">Comparable protection against typical remote attacks, much stronger protection against MFA fatigue, and
+    91% fewer second-factor prompts for real users. The price: an attacker who imitates the user's network, place and
+    hours, and differs only in the device, is not challenged. The user study (usability) is still to run.</span>
+  </div>
+</section>
+
+<section aria-labelledby="how">
+  <h2 id="how"><span class="n">2</span>How a sign-in works</h2>
+  <div class="diagram" role="img" aria-label="User signs in at the portal, Keycloak checks the password and asks the risk engine for a score, then allows, asks for a code, or blocks; administrators watch decisions on the dashboard.">
+    <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs>
+      <rect class="box" x="8" y="70" width="120" height="70" rx="10"/>
+      <text class="t" x="22" y="98">User</text><text class="s" x="22" y="118">password,</text><text class="s" x="22" y="133">device, network</text>
+      <rect class="box" x="160" y="70" width="140" height="70" rx="10"/>
+      <text class="t" x="174" y="98">University Portal</text><text class="s" x="174" y="118">Static MFA or</text><text class="s" x="174" y="133">Adaptive MFA</text>
+      <text class="m" x="174" y="160">portal.unilab.test</text>
+      <rect class="box key" x="332" y="40" width="190" height="130" rx="10"/>
+      <text class="t" x="346" y="66">Keycloak (SSO)</text>
+      <text class="s" x="346" y="90">1  check password</text><text class="s" x="346" y="110">2  ask risk engine</text>
+      <text class="s" x="346" y="130">3  allow / code / block</text><text class="m" x="346" y="156">+ our Java plug-in</text>
+      <rect class="box" x="556" y="20" width="196" height="80" rx="10"/>
+      <text class="t" x="570" y="46">Risk engine</text><text class="s" x="570" y="66">5 risk factors → 0–100</text><text class="s" x="570" y="84">remembers each user</text>
+      <rect class="box" x="556" y="130" width="196" height="80" rx="10"/>
+      <text class="t" x="570" y="156">Security dashboard</text><text class="s" x="570" y="176">monitor, investigate, block</text><text class="m" x="570" y="196">dashboard.unilab.test · admins + OTP</text>
+      <line class="arrow" x1="128" y1="105" x2="156" y2="105"/>
+      <line class="arrow" x1="300" y1="105" x2="328" y2="105"/>
+      <path class="arrow" d="M522 80 L552 62"/>
+      <path class="arrow" d="M654 100 L654 126"/>
+      <text class="m" x="526" y="56">score</text>
+    </svg>
+  </div>
+  <div class="scale" aria-label="Score bands">
+    <div class="band low"><span class="lvl">0–29 · LOW</span><b>Password only</b><span>routine sign-in</span></div>
+    <div class="band med"><span class="lvl">30–59 · MEDIUM</span><b>+ one-time code</b><span>two things look new</span></div>
+    <div class="band high"><span class="lvl">60–84 · HIGH</span><b>+ code (strong MFA)</b><span>several things look new</span></div>
+    <div class="band crit"><span class="lvl">85–100 · CRITICAL</span><b>Blocked</b><span>or a clear sign of attack</span></div>
+  </div>
+</section>
+
+<section aria-labelledby="model">
+  <h2 id="model"><span class="n">3</span>The risk model</h2>
+  <p class="ink2">Each factor compares the sign-in with the user's own history and adds up to its points. Total 100.</p>
+  <div class="factors">
+    <div class="factor"><span>New device</span><span class="track"><i class="fill" style="width:100%"></i></span><span class="pts">25</span></div>
+    <div class="factor"><span>Unusual location</span><span class="track"><i class="fill" style="width:100%"></i></span><span class="pts">25</span></div>
+    <div class="factor"><span>Multiple failed attempts</span><span class="track"><i class="fill" style="width:100%"></i></span><span class="pts">25</span></div>
+    <div class="factor"><span>Unfamiliar IP / network</span><span class="track"><i class="fill" style="width:60%"></i></span><span class="pts">15</span></div>
+    <div class="factor"><span>Unusual login time</span><span class="track"><i class="fill" style="width:40%"></i></span><span class="pts">10</span></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Example sign-in</th><th>Points</th><th class="num">Score</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td>Usual laptop, home, usual hour</td><td class="mono">–</td><td class="num">0</td><td><span class="pill low">password only</span></td></tr>
+      <tr><td>New laptop, everything else usual</td><td class="mono">25</td><td class="num">25</td><td><span class="pill low">password only</span></td></tr>
+      <tr><td>New phone on mobile data</td><td class="mono">25 + 15</td><td class="num">40</td><td><span class="pill med">one-time code</span></td></tr>
+      <tr><td>Travel abroad with a new phone</td><td class="mono">25 + 15 + 20</td><td class="num">60</td><td><span class="pill high">strong MFA</span></td></tr>
+      <tr><td>Bot: malicious IP, impossible travel, new device, failures</td><td class="mono">15 + 25 + 25 + 25</td><td class="num">90</td><td><span class="pill high">blocked</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="built">
+  <h2 id="built"><span class="n">4</span>What was built</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Part</th><th>What it is</th><th>Folder</th><th>Thesis</th></tr></thead>
+    <tbody>
+      <tr><td><b>Risk engine</b></td><td>the 0–100 scoring model, plus risk-based approval of new accounts; 50 automated tests</td><td class="mono">risk_engine/</td><td class="mono">Ch 3.2, 4.2</td></tr>
+      <tr><td><b>Keycloak lab</b></td><td>real SSO with both sign-in systems, Java plug-in, portal (signs users out after 10 minutes away)</td><td class="mono">keycloak/</td><td class="mono">Ch 4.2</td></tr>
+      <tr><td><b>RiskGate Dashboard</b></td><td>live log, investigation, new accounts and their approval, blocklist, read-only policy view</td><td class="mono">risk_engine/</td><td class="mono">Ch 4.2</td></tr>
+      <tr><td><b>Security evaluation</b></td><td>20,235 simulated sign-ins replayed against each system</td><td class="mono">simulation/ analysis/ results/</td><td class="mono">Ch 3.4, 4.3</td></tr>
+      <tr><td><b>Usability study</b></td><td>questionnaires, tasks, analysis scripts</td><td class="mono">usability/</td><td class="mono">Ch 3.3, 4.4</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="res">
+  <h2 id="res"><span class="n">5</span>Security results</h2>
+  <p class="ink2">Same traffic for every system: 3,000 legitimate sign-ins, 3,000 attacks in five scenarios, three runs.</p>
+  <div class="tiles">
+    <div class="tile"><span class="v">8.8% <small>vs 100%</small></span><span class="l">legitimate sign-ins asked for a second factor (adaptive vs static)</span></div>
+    <div class="tile"><span class="v">3.3% <small>vs 20.0%</small></span><span class="l">MFA-fatigue attacks where the victim was tricked</span></div>
+    <div class="tile"><span class="v">0.2% <small>vs 0.5%</small></span><span class="l">core attacks that got in (lower, but not statistically significant, p = 0.118)</span></div>
+    <div class="tile warn"><span class="v">98.2% <small>vs 0.0%</small></span><span class="l">context-mimicking attackers who got in: the trade-off</span></div>
+  </div>
+  <h3>The trade-off, compared with the earlier design</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Measure</th><th class="num">Earlier design<br><span class="muted">any new device → code</span></th><th class="num">Final design<br><span class="muted">one anomaly → password only</span></th></tr></thead>
+    <tbody>
+      <tr><td>Legitimate sign-ins challenged</td><td class="num">16.3%</td><td class="num better">8.8%</td></tr>
+      <tr><td>MFA-fatigue episodes compromised</td><td class="num">10.0%</td><td class="num better">3.3%</td></tr>
+      <tr><td>Core attacks that got in</td><td class="num">0.2%</td><td class="num">0.2%</td></tr>
+      <tr><td>Context-mimicking attackers that got in</td><td class="num">0.0%</td><td class="num worse">98.2%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Chapter 4.3.6 and 5.2.3 discuss this: the step-up threshold decides which attacker types can skip MFA.</p>
+</section>
+
+<section aria-labelledby="status">
+  <h2 id="status"><span class="n">6</span>Status and next steps</h2>
+  <div class="tw"><table>
+    <tbody>
+      <tr><td>Risk engine, lab, dashboard</td><td><span class="pill done">done</span></td><td class="ink2">tested in the browser</td></tr>
+      <tr><td>Security evaluation</td><td><span class="pill done">done</span></td><td class="ink2">reproducible byte for byte</td></tr>
+      <tr><td>Live tests through Keycloak</td><td><span class="pill done">done</span></td><td class="ink2">Nairobi accounts, and Ugandan accounts with attackers abroad</td></tr>
+      <tr><td>Thesis</td><td><span class="pill done">complete</span></td><td class="ink2">usability measured objectively on the same traffic</td></tr>
+      <tr><td>User study of perceived usability</td><td><span class="pill wait">future work</span></td><td class="ink2">instruments and analysis script ready</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="demo">
+  <h2 id="demo"><span class="n">7</span>Five-minute demo</h2>
+  <ol class="steps">
+    <li><span>In PowerShell, in the <code>adaptive-mfa</code> folder: <code>.\lab.ps1 start</code>, then <code>.\lab.ps1 open</code>.</span></li>
+    <li><span>Portal: sign in with <b>Static MFA</b>: a code is asked every time.</span></li>
+    <li><span>Sign in with <b>Adaptive</b>: the result page shows the risk score, level and reasons. A repeat sign-in drops to password only.</span></li>
+    <li><span>Dashboard: sign in as <code>secadmin</code> (always with a code), show the live log and click a sign-in for its factor breakdown.</span></li>
+    <li><span>Block that device on the dashboard, try to sign in again: refused. Unblock: allowed.</span></li>
+    <li><span>Portal: <b>Create account</b> on RiskGate. A home network is approved at once; a VPN sign-up waits on the dashboard's <b>Registrations</b> tab until you approve it.</span></li>
+  </ol>
+  <p class="note">Passwords are in <code>keycloak\.env</code>. Full guides are in the <code>docs</code> folder.</p>
+</section>
+</div>

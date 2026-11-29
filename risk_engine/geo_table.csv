@@ -1,0 +1,64 @@
+cidr,country,city,lat,lon,tz_offset,category
+10.0.0.0/16,KE,Nairobi,-1.286,36.817,3,residential
+10.100.0.0/16,KE,Nairobi,-1.286,36.817,3,mobile
+172.16.0.0/24,KE,Nairobi,-1.286,36.817,3,hosting
+10.1.0.0/16,KE,Mombasa,-4.043,39.668,3,residential
+10.101.0.0/16,KE,Mombasa,-4.043,39.668,3,mobile
+172.16.1.0/24,KE,Mombasa,-4.043,39.668,3,hosting
+10.2.0.0/16,KE,Kisumu,-0.091,34.768,3,residential
+10.102.0.0/16,KE,Kisumu,-0.091,34.768,3,mobile
+172.16.2.0/24,KE,Kisumu,-0.091,34.768,3,hosting
+10.3.0.0/16,UG,Kampala,0.347,32.582,3,residential
+10.103.0.0/16,UG,Kampala,0.347,32.582,3,mobile
+172.16.3.0/24,UG,Kampala,0.347,32.582,3,hosting
+10.4.0.0/16,ET,Addis Ababa,9.03,38.74,3,residential
+10.104.0.0/16,ET,Addis Ababa,9.03,38.74,3,mobile
+172.16.4.0/24,ET,Addis Ababa,9.03,38.74,3,hosting
+10.5.0.0/16,AE,Dubai,25.204,55.27,4,residential
+10.105.0.0/16,AE,Dubai,25.204,55.27,4,mobile
+172.16.5.0/24,AE,Dubai,25.204,55.27,4,hosting
+10.6.0.0/16,TR,Istanbul,41.008,28.978,3,residential
+10.106.0.0/16,TR,Istanbul,41.008,28.978,3,mobile
+172.16.6.0/24,TR,Istanbul,41.008,28.978,3,hosting
+10.7.0.0/16,GB,London,51.507,-0.128,0,residential
+10.107.0.0/16,GB,London,51.507,-0.128,0,mobile
+172.16.7.0/24,GB,London,51.507,-0.128,0,hosting
+10.8.0.0/16,DE,Frankfurt,50.11,8.682,1,residential
+10.108.0.0/16,DE,Frankfurt,50.11,8.682,1,mobile
+172.16.8.0/24,DE,Frankfurt,50.11,8.682,1,hosting
+10.9.0.0/16,US,New York,40.713,-74.006,-5,residential
+10.109.0.0/16,US,New York,40.713,-74.006,-5,mobile
+172.16.9.0/24,US,New York,40.713,-74.006,-5,hosting
+10.10.0.0/16,RU,Moscow,55.756,37.617,3,residential
+10.110.0.0/16,RU,Moscow,55.756,37.617,3,mobile
+172.16.10.0/24,RU,Moscow,55.756,37.617,3,hosting
+10.11.0.0/16,CN,Beijing,39.904,116.407,8,residential
+10.111.0.0/16,CN,Beijing,39.904,116.407,8,mobile
+172.16.11.0/24,CN,Beijing,39.904,116.407,8,hosting
+10.12.0.0/16,NG,Lagos,6.524,3.379,1,residential
+10.112.0.0/16,NG,Lagos,6.524,3.379,1,mobile
+172.16.12.0/24,NG,Lagos,6.524,3.379,1,hosting
+10.13.0.0/16,BR,Sao Paulo,-23.55,-46.633,-3,residential
+10.113.0.0/16,BR,Sao Paulo,-23.55,-46.633,-3,mobile
+172.16.13.0/24,BR,Sao Paulo,-23.55,-46.633,-3,hosting
+10.14.0.0/16,SG,Singapore,1.352,103.82,8,residential
+10.114.0.0/16,SG,Singapore,1.352,103.82,8,mobile
+172.16.14.0/24,SG,Singapore,1.352,103.82,8,hosting
+10.15.0.0/16,ZA,Johannesburg,-26.204,28.047,2,residential
+10.115.0.0/16,ZA,Johannesburg,-26.204,28.047,2,mobile
+172.16.15.0/24,ZA,Johannesburg,-26.204,28.047,2,hosting
+172.20.0.0/16,KE,Nairobi,-1.286,36.817,3,corporate
+192.168.200.0/24,DE,Frankfurt,50.11,8.682,1,tor
+192.168.60.0/24,RU,Moscow,55.756,37.617,3,malicious
+192.168.61.0/24,CN,Beijing,39.904,116.407,8,malicious
+192.168.62.0/24,NG,Lagos,6.524,3.379,1,malicious
+192.168.63.0/24,BR,Sao Paulo,-23.55,-46.633,-3,malicious
+192.168.64.0/24,SG,Singapore,1.352,103.82,8,malicious
+198.18.0.0/17,KE,Nairobi,-1.286,36.817,3,residential
+198.18.128.0/17,KE,Mombasa,-4.043,39.668,3,residential
+100.64.0.0/11,KE,Nairobi,-1.286,36.817,3,mobile
+100.96.0.0/11,KE,Mombasa,-4.043,39.668,3,mobile
+198.19.0.0/17,NG,Lagos,6.524,3.379,1,residential
+198.19.128.0/17,DE,Frankfurt,50.11,8.682,1,hosting
+203.0.113.0/24,DE,Frankfurt,50.11,8.682,1,tor
+198.51.100.0/24,RU,Moscow,55.756,37.617,3,malicious
