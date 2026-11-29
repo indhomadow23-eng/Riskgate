@@ -1,0 +1,9 @@
+# Result files are stored byte for byte, so the reproducibility check (evaluate.ps1 -Check)
+# compares identical files on every operating system.
+results/** -text
+results_previous_model/** -text
+
+# PowerShell scripts keep Windows line endings; shell-neutral text files are normalised.
+*.ps1 text eol=crlf
+*.png binary
+*.docx binary
